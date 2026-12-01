@@ -32,7 +32,7 @@ dependencies = [
     "mecab-python3==1.0.12",
     "nltk==3.10.4",
     "opt_einsum==3.4.0",
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     "pip>=26.0.0",
     "pyarrow==26.0.1",
     "python-dotenv==1.2.4",
