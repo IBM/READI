@@ -28,7 +28,7 @@ classifiers = [
 dependencies = [
     "datasets==5.2.0",
     "fastparquet==2026.11.0",
-    "google-re2==1.1.20251105",
+    "google-re2==1.1.20261208",
     "mecab-python3==1.0.12",
     "nltk==3.10.4",
     "opt_einsum==3.4.0",
