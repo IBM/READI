@@ -234,7 +234,7 @@ class MondrianPartition:
             self._dataset[column_name].apply(lambda value: _get_index_for_value(value, hierarchy)) < median
         ]
 
-        if 0 == len(left_dataset):
+        if len(left_dataset) == 0:
             return []
 
         left_middles = list(self._middles)
@@ -253,7 +253,7 @@ class MondrianPartition:
             self._dataset[column_name].apply(lambda value: _get_index_for_value(value, hierarchy)) >= median
         ]
 
-        if 0 == len(right_dataset):
+        if len(right_dataset) == 0:
             return []
 
         right_middles = list(self._middles)
@@ -282,7 +282,7 @@ class MondrianPartition:
         middle_value = self._middles[dimension]
         children = hierarchy[middle_value].children
 
-        if 0 == len(children):
+        if len(children) == 0:
             return []
 
         sub_dataset: list[DataFrame] = [
@@ -293,7 +293,7 @@ class MondrianPartition:
         partitions: list[MondrianPartition] = []
 
         for child, dataset in zip(children, sub_dataset, strict=False):
-            if 0 == len(dataset):
+            if len(dataset) == 0:
                 continue
             middles = list(self._middles)
             middles[dimension] = child.value
@@ -318,7 +318,7 @@ class MondrianPartition:
 
         left_dataset = DataFrame(self._dataset[self._dataset[column_name] < median])
 
-        if 0 == len(left_dataset):
+        if len(left_dataset) == 0:
             return []
 
         left_middles = list(self._middles)
@@ -333,7 +333,7 @@ class MondrianPartition:
 
         right_dataset = DataFrame(self._dataset[self._dataset[column_name] >= median])
 
-        if 0 == len(right_dataset):
+        if len(right_dataset) == 0:
             return []
 
         right_middles = list(self._middles)
@@ -451,7 +451,7 @@ class Mondrian(AnonymizationAlgorithm):
                 f"Dataset and column information are inconsisten in shape {len(dataset)} vs {len(column_information)}"
             )
 
-        if None is dataset or 0 == len(dataset):
+        if None is dataset or len(dataset) == 0:
             return (dataset, AnonymizationReport(False))
 
         middles, widths = _create_middles_and_widths(dataset, column_information)
@@ -463,12 +463,12 @@ class Mondrian(AnonymizationAlgorithm):
     def _anonymize(self, partition: MondrianPartition, level: int) -> list[MondrianPartition]:
         dimension: int = partition.choose_dimension()
 
-        if -1 == dimension:
+        if dimension == -1:
             return [partition]
 
         sub_partitions: list[MondrianPartition] = partition.split(dimension)
 
-        if 0 == len(sub_partitions):
+        if len(sub_partitions) == 0:
             partition.disallow(dimension)
             return self._anonymize(partition, level + 1)
         return [p for sub_partition in sub_partitions for p in self._anonymize(sub_partition, level + 1)]

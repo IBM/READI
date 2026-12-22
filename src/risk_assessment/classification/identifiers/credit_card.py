@@ -6,6 +6,7 @@ JCB, Diners Club, and Maestro. Uses Luhn algorithm for validation.
 """
 
 import re
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import LuhnIdentifier
 
@@ -36,7 +37,7 @@ class CreditCard(LuhnIdentifier):
         False
     """
 
-    patterns = [
+    patterns: ClassVar[list[re.Pattern[str]]] = [
         re.compile(r"^4\d{15}$"),  # visa
         re.compile(r"^4\d{3}(?:[- ]?\d{4}){3}$"),  # visa with formatting
         re.compile(r"^4\d{3}(?:[- ]?\d{4}){2}[- ]\d{3}$"),  # visa with formatting
@@ -62,10 +63,7 @@ class CreditCard(LuhnIdentifier):
         Returns:
             True if text matches a card pattern and passes Luhn validation, False otherwise.
         """
-        for pattern in self.patterns:
-            if pattern.match(text) and self.check_luhn(text):
-                return True
-        return False
+        return any(pattern.match(text) and self.check_luhn(text) for pattern in self.patterns)
 
     def debug_values(self, text: str) -> int:
         """Debug method to check validation status.

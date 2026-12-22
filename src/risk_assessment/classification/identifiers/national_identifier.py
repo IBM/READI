@@ -6,6 +6,7 @@ identifiers from countries around the world.
 """
 
 import re
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import (
     Identifier,
@@ -45,9 +46,7 @@ class CFPBrazil(Identifier):
             v2 += int(digits[i]) * (9 - (i + 1) % 10)
         v1 = (v1 % 11) % 10
         v2 = ((v2 + v1 * 9) % 11) % 10
-        if v1 == int(checksum[1]) and v2 == int(checksum[0]):
-            return True
-        return False
+        return bool(v1 == int(checksum[1]) and v2 == int(checksum[0]))
 
     def is_of_this_type(self, text: str) -> bool:
         """Check if text is a valid Brazilian CPF number.
@@ -162,16 +161,15 @@ class TINGermany(Identifier):
                         repetition_exists = True
                     else:
                         counts[digits[i]] = 1
-                    if i < 8:
-                        if digits[i] == digits[i + 1] == digits[i + 2]:
-                            return False
+                    if i < 8 and digits[i] == digits[i + 1] == digits[i + 2]:
+                        return False
 
                 if not repetition_exists:
                     return False
 
                 found: bool = False
-                for item in counts:
-                    if counts[item] == 3 or counts[item] == 2:
+                for count in counts.values():
+                    if count in {3, 2}:
                         if found:
                             return False
                         found = True
@@ -186,11 +184,8 @@ class AadhaarNumber(Identifier):
 
     def is_of_this_type(self, text: str) -> bool:
         # https://en.wikipedia.org/wiki/Aadhaar
-
-        if re.match(self.pattern, text):
-            return True
-        # Add checksum validation
-        return False
+        # TODO: add checksum validation
+        return bool(re.match(self.pattern, text))
 
 
 class ICDIndonesia(Identifier):
@@ -201,9 +196,7 @@ class ICDIndonesia(Identifier):
     def is_of_this_type(self, text: str) -> bool:
         # https://id.wikipedia.org/wiki/Nomor_Induk_Kependudukan
 
-        if re.match(self.pattern, text):
-            return True
-        return False
+        return bool(re.match(self.pattern, text))
 
 
 class ItalianFiscalCode(Identifier):
@@ -226,7 +219,7 @@ class ItalianFiscalCode(Identifier):
         re.IGNORECASE,
     )
 
-    odd_characters: dict[str, int] = {
+    odd_characters: ClassVar[dict[str, int]] = {
         "0": 1,
         "1": 0,
         "2": 5,
@@ -265,16 +258,14 @@ class ItalianFiscalCode(Identifier):
         "Z": 23,
     }
 
-    even_characters: dict[str, int] = dict(
+    even_characters: ClassVar[dict[str, int]] = dict(
         list({str(i): i for i in range(10)}.items()) + list({chr(ord("A") + i): i for i in range(26)}.items()),
     )
 
     def is_of_this_type(self, text: str) -> bool:
         text = text.replace(" ", "")
 
-        if len(text) == 16 and self.pattern.match(text) and self.validate_checksum(text):
-            return True
-        return False
+        return bool(len(text) == 16 and self.pattern.match(text) and self.validate_checksum(text))
 
     def validate_checksum(self, text: str) -> bool:
         data = text.strip().upper()
@@ -294,7 +285,7 @@ class ItalianFiscalCode(Identifier):
 
             value = (
                 ItalianFiscalCode.even_characters[character]
-                if 0 == position % 2
+                if position % 2 == 0
                 else ItalianFiscalCode.odd_characters[character]
             )
 
@@ -366,7 +357,7 @@ class IsraelID(LuhnIdentifier):
 class MexicoCURP(Identifier):
     pattern = re.compile(r"^[A-Z][AEIOU][A-Z]{2}(\d{2})(\d{2})(\d{2})[HMX]([A-Z]{2})[A-Z]{3}([A-Z0-9])(\d)")
     #  http://www.statoids.com/umx.html
-    states: set[str] = {
+    states: ClassVar[set[str]] = {
         "AS",
         "BC",
         "BS",
@@ -412,17 +403,10 @@ class MexicoCURP(Identifier):
             day = int(match.group(3), base=10)
             state = match.group(4)
             century_flag = match.group(5)
-            # parity = match.group(6)
+            year = int(f"20{year_2d}") if all(c.isdigit() for c in century_flag) else int(f"19{year_2d}")
 
-            if all(c.isdigit() for c in century_flag):
-                year = int(f"20{year_2d}")
-            else:
-                year = int(f"19{year_2d}")
-
-            if state in self.states:
-                if _valid_birth_date(day, month, year):
-                    if _valid_curp_parity(text):
-                        return True
+            if state in self.states and _valid_birth_date(day, month, year) and _valid_curp_parity(text):
+                return True
 
         return False
 
@@ -463,15 +447,12 @@ class PRChinaID(Identifier):
     def is_of_this_type(self, text: str) -> bool:
         # https://en.wikipedia.org/wiki/Resident_Identity_Card
 
-        if re.match(self.pattern, text):
-            if self.checksum(text[:17]) == 10:
-                return True
-        return False
+        return bool(re.match(self.pattern, text) and self.checksum(text[:17]) == 10)
 
 
 class RussianInternalPassport(Identifier):
     pattern = re.compile(r"^(\d{2}[- ]\d{2}[ ]\d{6})$|^(\d{4}[ ]\d{6})|(\d{10})$")
-    area_codes = [
+    area_codes: ClassVar[list[str]] = [
         "01",
         "03",
         "04",
@@ -558,22 +539,18 @@ class RussianInternalPassport(Identifier):
     def is_of_this_type(self, text: str) -> bool:
         if re.match(self.pattern, text):
             text_wo_separators = re.sub(r"[ -.,]", "", text)
-            if text_wo_separators[:2] not in self.area_codes:
-                return False
-            return True
+            return text_wo_separators[:2] in self.area_codes
         return False
 
 
 class RussianInternationalPassport(Identifier):
     pattern = re.compile(r"^(\d{2}[- ]\d{7})|(\d{2}[ ]\d{7})|(\d{9})$")
-    passport_type = ["1", "2", "6", "7"]
+    passport_type: ClassVar[list[str]] = ["1", "2", "6", "7"]
 
     def is_of_this_type(self, text: str) -> bool:
         if re.match(self.pattern, text):
             text_wo_separators = re.sub(r"[ -.,]", "", text)
-            if text_wo_separators[0] not in self.passport_type:
-                return False
-            return True
+            return text_wo_separators[0] in self.passport_type
         return False
 
 
@@ -598,9 +575,7 @@ class RRNSouthKorea(Identifier):
                 11
                 - sum([int(number) * weight for number, weight in zip(numbers[:-1], check_weights, strict=False)]) % 11
             ) % 10
-            if check_number == int(numbers[12]):
-                return True
-            return False
+            return check_number == int(numbers[12])
 
         return False
 
@@ -636,7 +611,7 @@ class DNISpain(Identifier):
     pattern = re.compile(
         r"^(\d{8}[ ][-][ ][a-zA-Z])$|^(\d{8}[ ][-][a-zA-Z])$|^(\d{8}[- ][a-zA-Z])$|^(\d{8}[a-zA-Z])$|^(\d{8}[-][a-zA-Z])$"
     )
-    remainder_vs_letter = [
+    remainder_vs_letter: ClassVar[list[str]] = [
         "T",
         "R",
         "W",
@@ -674,12 +649,12 @@ class DNISpain(Identifier):
 
 
 class NIESpain(Identifier):
-    starting = set("XYZ")
+    starting: ClassVar[set[str]] = set("XYZ")
     pattern = re.compile(
         r"^([XYZ]\d{7}[ ][-][ ][A-Z])$|^([XYZ]\d{7}[ ][-][A-Z])$|^([XYZ]\d{7}[- ][A-Z])$|^([XYZ]\d{7}[a-zA-Z])$|^([XYZ]\d{7}[-][A-Z])$",
         re.U | re.I,
     )
-    remainder_vs_letter = [
+    remainder_vs_letter: ClassVar[list[str]] = [
         "T",
         "R",
         "W",
@@ -724,8 +699,8 @@ class NIFSpain(Identifier):
         re.I | re.U,
     )
 
-    mapping = ["J", "A", "B", "C", "D", "E", "F", "G", "H", "I"]
-    use_letter = set("KLMNPQRSW")
+    mapping: ClassVar[list[str]] = ["J", "A", "B", "C", "D", "E", "F", "G", "H", "I"]
+    use_letter: ClassVar[set[str]] = set("KLMNPQRSW")
 
     def is_of_this_type(self, text: str) -> bool:
         # https://es.wikipedia.org/wiki/N%C3%BAmero_de_identificaci%C3%B3n_fiscal
@@ -741,10 +716,7 @@ class NIFSpain(Identifier):
 
             C = str(A + B)
 
-            if C[-1] == "0":
-                code = 0
-            else:
-                code = 10 - int(C[-1])
+            code = 0 if C[-1] == "0" else 10 - int(C[-1])
 
             if text[0] in NIFSpain.use_letter:
                 return text[-1] == NIFSpain.mapping[code]
@@ -758,7 +730,7 @@ class NIFSpain(Identifier):
 
 class TFNAustralia(Identifier):
     pattern = re.compile(r"^\d{9}$")
-    weight_array = [1, 4, 3, 7, 5, 8, 6, 9, 10]
+    weight_array: ClassVar[list[int]] = [1, 4, 3, 7, 5, 8, 6, 9, 10]
 
     def is_of_this_type(self, text: str) -> bool:
         if re.match(self.pattern, text):
@@ -795,10 +767,7 @@ class SSNUK(Identifier):
             if not c.isdigit():
                 return False
 
-        if ord("A") <= ord(compressed[8]) <= ord("D"):
-            return True
-
-        return False
+        return ord("A") <= ord(compressed[8]) <= ord("D")
 
 
 class SSN(Identifier):
@@ -837,10 +806,7 @@ class SSN(Identifier):
         if not first.isdigit() or not second.isdigit() or not third.isdigit():
             return False
 
-        if first == "000" or first == "666":
-            return False
-
-        return True
+        return first not in {"000", "666"}
 
 
 class USPassport(RegexIdentifierWithSpan):
@@ -872,28 +838,26 @@ class USPassport(RegexIdentifierWithSpan):
 class PESELPoland(Identifier):
     # https://en.wikipedia.org/wiki/PESEL
     # YYMMDDZZZXQ
-    checksum_weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]
+    checksum_weights: ClassVar[list[int]] = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]
 
-    days = [f"{day:02d}" for day in range(1, 32)]
-    months_XX = [f"{month:02d}" for month in range(1, 13)]
-    month_XXI = [f"{month + 20:02d}" for month in range(1, 13)]
-    month_XXII = [f"{month + 40:02d}" for month in range(1, 13)]
-    month_XXIII = [f"{month + 60:02d}" for month in range(1, 13)]
-    month_XIX = [f"{month + 80:02d}" for month in range(1, 13)]
-    months = set(month_XIX + months_XX + month_XXI + month_XXII + month_XXIII)
+    days: ClassVar[list[str]] = [f"{day:02d}" for day in range(1, 32)]
+    months_XX: ClassVar[list[str]] = [f"{month:02d}" for month in range(1, 13)]
+    month_XXI: ClassVar[list[str]] = [f"{month + 20:02d}" for month in range(1, 13)]
+    month_XXII: ClassVar[list[str]] = [f"{month + 40:02d}" for month in range(1, 13)]
+    month_XXIII: ClassVar[list[str]] = [f"{month + 60:02d}" for month in range(1, 13)]
+    month_XIX: ClassVar[list[str]] = [f"{month + 80:02d}" for month in range(1, 13)]
+    months: ClassVar[set[str]] = set(month_XIX + months_XX + month_XXI + month_XXII + month_XXIII)
 
     def _check_birthdate(self, day: str, month: str) -> bool:
         if day not in self.days:
             return False
-        if month not in self.months:
-            return False
-        return True
+        return month in self.months
 
     def is_of_this_type(self, text: str) -> bool:
         text = text.strip()
         text = text.replace(" ", "")
 
-        if not len(text) == 11:
+        if len(text) != 11:
             return False
 
         if not text.isnumeric():
@@ -908,10 +872,7 @@ class PESELPoland(Identifier):
             checksum += int(item) * weight
 
         check_digit = (10 - checksum % 10) % 10
-        if check_digit != int(text[-1]):
-            return False
-
-        return True
+        return check_digit == int(text[-1])
 
 
 class NationalIdentity(Identifier):

@@ -34,7 +34,4 @@ class IMEI(LuhnIdentifier):
         Returns:
             True if text is a 15-digit number with valid Luhn checksum, False otherwise.
         """
-        if text.isnumeric():
-            if self.pattern.match(text) and self.check_luhn(text):
-                return True
-        return False
+        return bool(text.isnumeric() and self.pattern.match(text) and self.check_luhn(text))

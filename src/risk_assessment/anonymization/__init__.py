@@ -286,7 +286,7 @@ class TCloseness(PrivacyConstraint):
 
         for q in order:
             q_frequency = histogram[q] / self.total_count
-            p_frequency = (local_histogram[q] if q in local_histogram else 0.0) / local_count
+            p_frequency = (local_histogram.get(q, 0.0)) / local_count
 
             sum += p_frequency - q_frequency
             distance += abs(sum)
@@ -302,10 +302,10 @@ class TCloseness(PrivacyConstraint):
 
         local_count = len(values)
 
-        for key in histogram.keys():
+        for key in histogram.index:
             value = histogram[key]
             q_frequency = value / self.total_count
-            p_frequency = (local_histogram[key] if key in local_histogram else 0.0) / local_count
+            p_frequency = (local_histogram.get(key, 0.0)) / local_count
 
             sum += abs(p_frequency - q_frequency)
 
@@ -321,7 +321,7 @@ class TCloseness(PrivacyConstraint):
 
         sum = 0.0
 
-        for key in total_histogram.keys():
+        for key in total_histogram.index:
             count = int(total_histogram[key] or 0)
             q_freq = count / total_count
             p_freq = int(partition_histogram.get(key) or 0) / partition_size

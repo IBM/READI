@@ -56,6 +56,4 @@ class Email(Identifier):
         """
         m = self.pattern.match(text)
 
-        if m:
-            return True
-        return False
+        return bool(m)

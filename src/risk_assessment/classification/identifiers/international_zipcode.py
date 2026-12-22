@@ -37,7 +37,7 @@ _zipcodes_by_country: dict[str, set[str]] = _extract_zipcode_by_country()
 
 class InternationalZipcode(Identifier):
     def is_of_this_type(self, text: str) -> bool:
-        return any(self.is_of_this_type_by_country(text, country) for country in _zipcodes_by_country.keys())
+        return any(self.is_of_this_type_by_country(text, country) for country in _zipcodes_by_country)
 
     def is_of_this_type_by_country(self, text: str, country: str) -> bool:
         return text in _zipcodes_by_country[country]

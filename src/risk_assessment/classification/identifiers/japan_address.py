@@ -1,10 +1,11 @@
 from re import I, Pattern, U, compile
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import Identifier
 
 
 class JapanAddress(Identifier):
-    patterns: list[Pattern[str]] = [
+    patterns: ClassVar[list[Pattern[str]]] = [
         compile(
             r"^\d+\s+\w+\s+\w{3,}-\w{2,5}\s+\w{3,}(?:-\w{2,3})?,\s+\w{3,}\s+(?:〒\s*)?\d{3}-\d{4}\s+JAPAN$", I | U
         ),  # rural

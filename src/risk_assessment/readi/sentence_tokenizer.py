@@ -146,7 +146,6 @@ class NLTKSentenceTokenizer(SentenceTokenizer):
                     grouped_span = spans[i]
                     grouped_span_len = span_len[i]
             span_groups.append(grouped_span)
-            # assert span_groups[-1][1] == spans[-1][1], (span_groups[-1], spans[-1])
             return span_groups
         return spans
 
