@@ -8,6 +8,11 @@
   ],
   "packageRules": [
     {
+      "description": "Python version support is a semantic decision for a published library, never auto-update requires-python",
+      "matchPackageNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Group minor/patch Python dependency bumps into one PR",
       "matchManagers": ["pep621"],
       "matchUpdateTypes": ["minor", "patch"],
