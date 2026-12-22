@@ -80,9 +80,9 @@ jobs:
           uv run python -m nltk.downloader words
 
       - name: Run tests
-        # On 3.12 also collect coverage in the same invocation to avoid running
+        # On 3.11 also collect coverage in the same invocation to avoid running
         # the suite twice. --cov-fail-under enforces the overall regression floor
-        # (configured in pyproject.toml [tool.coverage.report] fail_under = 33).
+        # (configured in pyproject.toml [tool.coverage.report] fail_under = 80).
         run: |
           EXTRA_ARGS=""
           if [ "${{ matrix.python-version }}" = "3.11" ]; then

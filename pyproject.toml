@@ -33,7 +33,6 @@ dependencies = [
     "nltk==3.10.4",
     "opt_einsum==3.4.0",
     "pandas==3.1.2",
-    "pip>=26.0.0",
     "pyarrow==27.0.0",
     "python-dotenv==1.2.4",
     "pytz==2026.6",
@@ -45,9 +44,6 @@ dependencies = [
     "unidic-lite==1.0.8",
     "urllib3==2.8.1",
     "word2number==1.1",
-
-    # To fix dependabot
-    # "setuptools>=83.0.0",
 ]
 [project.optional-dependencies]
 stanza = [
@@ -56,9 +52,6 @@ stanza = [
 rest = [
   "fastapi==0.168.4",
 ]
-# flair = [
-#   "flair>=0.15.1",
-# ]
 presidio = [
   "presidio-analyzer==2.2.366",
 ]
@@ -75,10 +68,6 @@ dev = [
   "ruff",
   "ty",
   "ucimlrepo",
-  # "git+https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl",
-  # "git+https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.7.3/en_core_web_trf-3.7.3-py3-none-any.whl",
-  # "git+https://github.com/explosion/spacy-models/releases/download/ja_core_news_sm-3.7.0/ja_core_news_sm-3.7.0-py3-none-any.whl",
-  # "git+https://github.com/explosion/spacy-models/releases/download/xx_ent_wiki_sm-3.7.0/xx_ent_wiki_sm-3.7.0-py3-none-any.whl",
 ]
 
 [project.urls]
