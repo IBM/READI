@@ -1,0 +1,36 @@
+site_name: READI
+site_description: Risk Evaluation and De-Identification — data privacy risk assessment and de-identification toolkit
+repo_url: https://github.com/IBM/READI
+repo_name: IBM/READI
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_root_heading: true
+            show_if_no_docstring: false
+            separate_signature: true
+
+nav:
+  - Home: index.md
+  - API Reference:
+      - risk_assessment: api/risk_assessment.md
+      - classification: api/classification.md
+      - anonymization: api/anonymization.md
+      - masking: api/masking.md
+      - vulnerability: api/vulnerability.md
+      - metrics: api/metrics.md
+      - readi: api/readi.md
+      - utility: api/utility.md
