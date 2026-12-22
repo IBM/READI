@@ -60,18 +60,12 @@ class ICDv9(Identifier):
                 self.names.add(short_name.casefold())
                 self.names.add(full_name.casefold())
 
-                if self.min_length > len(code):
-                    self.min_length = len(code)
-                if self.min_length > len(short_name):
-                    self.min_length = len(short_name)
-                if self.min_length > len(full_name):
-                    self.min_length = len(full_name)
-                if self.max_length < len(code):
-                    self.max_length = len(code)
-                if self.max_length < len(short_name):
-                    self.max_length = len(short_name)
-                if self.max_length < len(full_name):
-                    self.max_length = len(full_name)
+                self.min_length = min(self.min_length, len(code))
+                self.min_length = min(self.min_length, len(short_name))
+                self.min_length = min(self.min_length, len(full_name))
+                self.max_length = max(self.max_length, len(code))
+                self.max_length = max(self.max_length, len(short_name))
+                self.max_length = max(self.max_length, len(full_name))
 
     def is_valid_name(self, text: str) -> bool:
         """Check if text is a valid ICD-9 medical term name.
@@ -115,10 +109,9 @@ class ICDv9(Identifier):
         Returns:
             True if text is a valid ICD-9 code, or (if with_terms is True) a valid term name.
         """
-        if self.is_within_bounds(text):
-            if self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text)):
-                return True
-        return False
+        return self.is_within_bounds(text) and (
+            self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text))
+        )
 
 
 class ICDv10(Identifier):
@@ -165,14 +158,10 @@ class ICDv10(Identifier):
                 self.codes.add(code)
                 self.names.add(full_name.casefold())
 
-                if self.min_length > len(code):
-                    self.min_length = len(code)
-                if self.min_length > len(full_name):
-                    self.min_length = len(full_name)
-                if self.max_length < len(code):
-                    self.max_length = len(code)
-                if self.max_length < len(full_name):
-                    self.max_length = len(full_name)
+                self.min_length = min(self.min_length, len(code))
+                self.min_length = min(self.min_length, len(full_name))
+                self.max_length = max(self.max_length, len(code))
+                self.max_length = max(self.max_length, len(full_name))
 
     def is_valid_name(self, text: str) -> bool:
         """Check if text is a valid ICD-10 medical term name.
@@ -216,10 +205,9 @@ class ICDv10(Identifier):
         Returns:
             True if text is a valid ICD-10 code, or (if with_terms is True) a valid term name.
         """
-        if self.is_within_bounds(text):
-            if self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text)):
-                return True
-        return False
+        return self.is_within_bounds(text) and (
+            self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text))
+        )
 
 
 class ICDv11(Identifier):
@@ -270,14 +258,10 @@ class ICDv11(Identifier):
                 self.codes.add(code)
                 self.names.add(description.casefold())
 
-                if self.min_length > len(code):
-                    self.min_length = len(code)
-                if self.min_length > len(description):
-                    self.min_length = len(description)
-                if self.max_length < len(code):
-                    self.max_length = len(code)
-                if self.max_length < len(description):
-                    self.max_length = len(description)
+                self.min_length = min(self.min_length, len(code))
+                self.min_length = min(self.min_length, len(description))
+                self.max_length = max(self.max_length, len(code))
+                self.max_length = max(self.max_length, len(description))
 
     def is_valid_name(self, text: str) -> bool:
         """Check if text is a valid ICD-11 medical term description.
@@ -321,10 +305,9 @@ class ICDv11(Identifier):
         Returns:
             True if text is a valid ICD-11 code, or (if with_terms is True) a valid term description.
         """
-        if self.is_within_bounds(text):
-            if self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text)):
-                return True
-        return False
+        return self.is_within_bounds(text) and (
+            self.is_valid_code(text) or (self.with_terms and self.is_valid_name(text))
+        )
 
 
 class UMLS(Identifier):
@@ -357,9 +340,7 @@ class UMLS(Identifier):
         Returns:
             True if the text matches a known UMLS term, False otherwise.
         """
-        if text in self.umls_array:
-            return True
-        return False
+        return text in self.umls_array
 
 
 class MedicalCode(Identifier):

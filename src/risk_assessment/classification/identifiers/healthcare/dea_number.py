@@ -28,7 +28,6 @@ class DEANumber(RegexIdentifier):
         super().__init__(
             "DEANumber",
             [
-                # re.compile(r"^[A-Z]{2}\d{7}$", re.U),
                 re.compile(r"^[ABCDEFGHJKLMPRSTUX][A-Z9]\d{6}\d$", re.U),
                 re.compile(r"^[ABCDEFGHJKLMPRSTUX][A-Z9]\d{6}\d-\w{3,}$", re.U),
             ],

@@ -6,6 +6,7 @@ This module provides an identifier for recognizing and validating IBAN
 
 import logging
 import re
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import Identifier
 
@@ -31,7 +32,7 @@ class IBAN(Identifier):
         True
     """
 
-    prefixes: dict[str, IBANCountryValidator] = {
+    prefixes: ClassVar[dict[str, IBANCountryValidator]] = {
         "AD": IBANCountryValidator(re.compile(r"^AD\d{10}[A-Z0-9]{12}$")),
         "AE": IBANCountryValidator(re.compile(r"^AE\d{19,32}$")),
         "AL": IBANCountryValidator(re.compile(r"^AL\d{10}[A-Z0-9]{16}$")),

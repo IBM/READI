@@ -43,10 +43,9 @@ class AggregatorConfiguration:
         return self.default_weight
 
     def validate_threshold(self, type_score: TypeScore) -> bool:
-        if type_score.type_name in self.thresholds:
-            if self.thresholds[type_score.type_name] > type_score.type_score:
-                return False
-        return True
+        return not (
+            type_score.type_name in self.thresholds and self.thresholds[type_score.type_name] > type_score.type_score
+        )
 
     def is_reliable(self, source_names: frozenset[str], type_name: str) -> bool:
         if type_name in self.weights:
@@ -302,7 +301,7 @@ class Aggregator:
     def decide_best_type_based_on_weight_and_threshold(self, scores: list[TypeScore]) -> tuple[str, float] | None:
         valid_scores: list[TypeScore] = [score for score in scores if self.configuration.validate_threshold(score)]
 
-        if len(valid_scores):
+        if valid_scores:
             best_type = max(valid_scores, key=lambda x: x.type_score)
 
             return (best_type.type_name, _compute_confidence_score(best_type, valid_scores))
@@ -358,9 +357,6 @@ class Aggregator:
                     if identifier.is_of_this_type(text[i : span_to_validate[1]]):
                         return True
 
-            elif identifier.is_of_this_type(text[span_to_validate[0] : span_to_validate[1]]):
-                return True
-            else:
-                return False
+            return bool(identifier.is_of_this_type(text[span_to_validate[0] : span_to_validate[1]]))
 
         return True

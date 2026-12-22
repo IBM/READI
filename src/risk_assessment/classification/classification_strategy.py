@@ -151,7 +151,7 @@ class IdentificationConfiguration:
             The frequency threshold for the type, or the default if not specified.
         """
         if self.frequency_thresholds:
-            if type_name not in self.frequency_thresholds.keys():
+            if type_name not in self.frequency_thresholds:
                 return self.frequency_thr
             return self.frequency_thresholds[type_name]
         return self.frequency_thr
@@ -166,7 +166,7 @@ class IdentificationConfiguration:
             The priority value for the type, or the default if not specified.
         """
         if self.priorities:
-            if type_name not in self.priorities.keys():
+            if type_name not in self.priorities:
                 return self.priority
             return self.priorities[type_name]
         return self.priority
@@ -327,10 +327,9 @@ class FrequencyBasedDatasetClassificationStrategyAdvanced(DatasetClassificationS
                 best_type_frequency = frequency
                 best_type = item[0]
             elif frequency == best_type_frequency:
-                if best_type:
-                    if priority[item[0]] > priority[best_type]:
-                        best_type_frequency = frequency
-                        best_type = item[0]
+                if best_type and priority[item[0]] > priority[best_type]:
+                    best_type_frequency = frequency
+                    best_type = item[0]
 
         return best_type
 

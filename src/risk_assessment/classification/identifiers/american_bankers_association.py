@@ -8,7 +8,7 @@ def _validate_checksum(federal_reserve_routing: str, aba_institution: str, check
 
     if first_frr in {
         "00",  # United States Government
-        # normal, thrift (+20), electornic (+60)
+        # 01 normal, 21 thrift, 61 electronic (first-two-digits scheme)
         "01",
         "21",
         "61",  # Boston

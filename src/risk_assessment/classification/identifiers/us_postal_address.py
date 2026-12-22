@@ -771,8 +771,8 @@ def _check_that_case_is_consistent(text: str) -> bool:
     upper_count = 0
     lower_count = 0
 
-    for token in tokens:
-        token = token.strip()
+    for raw_token in tokens:
+        token = raw_token.strip()
         if not token:
             continue
 

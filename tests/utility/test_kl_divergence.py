@@ -9,7 +9,7 @@ from risk_assessment.utility import kl_divergence
 def test_same_distribution():
     P = [0.05, 0.1, 0.2, 0.05, 0.15, 0.25, 0.08, 0.12]
 
-    assert 0 == kl_divergence(Series(P), Series(P))
+    assert kl_divergence(Series(P), Series(P)) == 0
 
 
 def test_different_distributions():

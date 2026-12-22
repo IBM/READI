@@ -36,7 +36,7 @@ class ISBN(Identifier):
         """
         match = ISBN._pattern_10.match(text)
 
-        if match and 10 == sum([len(group) for group in match.groups()]):
+        if match and sum([len(group) for group in match.groups()]) == 10:
             return self._valid_checksum_10("".join(match.groups()))
         return False
 
@@ -99,7 +99,7 @@ class ISBN(Identifier):
         Returns:
             True if prefix is 978 or 979, False otherwise.
         """
-        return prefix == "978" or prefix == "979"
+        return prefix in {"978", "979"}
 
     def is_of_this_type(self, text: str) -> bool:
         """Check if text is a valid ISBN (10 or 13).

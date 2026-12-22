@@ -192,8 +192,7 @@ class FlashLattice:
             lv = node.sum()
             self._lattice.setdefault(lv, []).append(node)
             self._node_map[hash(node)] = node
-            if lv > self._lattice_top_level:
-                self._lattice_top_level = lv
+            self._lattice_top_level = max(self._lattice_top_level, lv)
 
         # Sort each level according to the Flash traversal order (ascending c)
         for lv in self._lattice:
