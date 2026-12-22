@@ -76,21 +76,19 @@ def test_anonymity_checked():
     node = LatticeNode([0, 0, 1])
     suppression_rate = anonymity_checker.calculate_suppression_rate(node)
 
-    """
-    we generalize age by 1 level. the new dataset should look like:
-        01/01/2008,M,15-19 x
-        01/01/2008,M,15-19 x
-        01/01/2008,M,15-19 x
-        01/01/2008,M,10-14
-        01/01/2008,M,15-19 x
-        02/01/2008,F,15-19
-        02/01/2008,F,20-24 x
-        02/01/2008,F,20-24 x
-        02/01/2008,F,20-24 x
-        01/01/2008,M,20-24
-
-        total records: 10, 3-anonymous rows: 7
-    """
+    # we generalize age by 1 level. the new dataset should look like:
+    #     01/01/2008,M,15-19 x
+    #     01/01/2008,M,15-19 x
+    #     01/01/2008,M,15-19 x
+    #     01/01/2008,M,10-14
+    #     01/01/2008,M,15-19 x
+    #     02/01/2008,F,15-19
+    #     02/01/2008,F,20-24 x
+    #     02/01/2008,F,20-24 x
+    #     02/01/2008,F,20-24 x
+    #     01/01/2008,M,20-24
+    #
+    #     total records: 10, 3-anonymous rows: 7
     assert math.isclose(30.0, suppression_rate)
 
     node = LatticeNode([2, 1, 4])
@@ -100,18 +98,16 @@ def test_anonymity_checked():
     assert math.isclose(0, suppression_rate)
 
     node = LatticeNode([1, 0, 0])
-    """
-     dataset looks like:
-        JAN_2008,M,18, x
-        JAN_2008,M,18, x
-        JAN_2008,M,18, x
-        JAN_2008,M,13,
-        JAN_2008,M,19,
-        JAN_2008,F,18,
-        JAN_2008,F,22,
-        JAN_2008,F,23,
-        JAN_2008,F,21,
-        JAN_2008,M,22,
-    """
+    #  dataset looks like:
+    #     JAN_2008,M,18, x
+    #     JAN_2008,M,18, x
+    #     JAN_2008,M,18, x
+    #     JAN_2008,M,13,
+    #     JAN_2008,M,19,
+    #     JAN_2008,F,18,
+    #     JAN_2008,F,22,
+    #     JAN_2008,F,23,
+    #     JAN_2008,F,21,
+    #     JAN_2008,M,22,
     suppression_rate = anonymity_checker.calculate_suppression_rate(node)
     assert math.isclose(70, suppression_rate)

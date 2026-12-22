@@ -1,7 +1,8 @@
 """Recommended identifier lists for common use cases.
 
 This module provides pre-configured lists of identifiers for specific
-compliance requirements like HIPAA.
+compliance requirements like HIPAA, covering the 18 types of Protected
+Health Information (PHI) specified by HIPAA regulations.
 """
 
 from risk_assessment.classification.identifiers import (
@@ -26,11 +27,6 @@ from risk_assessment.classification.identifiers import (
     ZipCode,
 )
 
-"""List of identifiers for HIPAA (Health Insurance Portability and Accountability Act) compliance.
-
-Includes identifiers for the 18 types of Protected Health Information (PHI)
-specified by HIPAA regulations.
-"""
 HIPAA: list[Identifier] = [
     Person(),
     USPostalAddress(),
