@@ -390,7 +390,7 @@ class LanguageBasedDictionaryIdentifier(DictionaryIdentifier):
         Returns:
             A random language code from the dictionary.
         """
-        return choice(list(self._original.keys()))  # nosec
+        return choice(list(self._original.keys()))  # noqa: S311
 
     def get_terms(self, language: str) -> Iterable[str]:
         """Get all terms for a specific language.
