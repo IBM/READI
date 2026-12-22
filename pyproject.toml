@@ -159,7 +159,10 @@ include = ["src", "tests"]
 exclude = [".pre-commit-config.yaml"]
 
 [tool.pytest.ini_options]
-addopts = "--cov=src/risk_assessment --cov-report=html --cov-report=xml --cov-report=term-missing"
+# Coverage flags are passed by CI only (see the "Run tests" step in
+# .github/workflows/ci.yml) so local pytest runs stay fast and do not write
+# htmlcov/ or coverage.xml. For a local coverage run:
+#   uv run pytest --cov=src/risk_assessment --cov-report=term-missing
 
 [tool.coverage.run]
 source = ["src/risk_assessment"]
@@ -171,6 +174,6 @@ omit = [
 [tool.coverage.report]
 # Regress guard: overall coverage must not drop below this.
 # Update this value when coverage genuinely improves.
-fail_under = 80
+fail_under = 83
 show_missing = true
 skip_covered = false

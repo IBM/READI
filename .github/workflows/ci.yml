@@ -46,6 +46,9 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python-version: ["3.11", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python-version: "3.12"
 
     steps:
       - name: Checkout code
@@ -80,12 +83,13 @@ jobs:
           uv run python -m nltk.downloader words
 
       - name: Run tests
-        # On 3.11 also collect coverage in the same invocation to avoid running
-        # the suite twice. --cov-fail-under enforces the overall regression floor
-        # (configured in pyproject.toml [tool.coverage.report] fail_under = 80).
+        # Coverage runs only on the ubuntu 3.11 job: pyproject's pytest addopts no
+        # longer force it on every invocation, so local `uv run pytest` stays fast.
+        # --cov-fail-under enforces the regression floor (pyproject.toml
+        # [tool.coverage.report] fail_under = 83).
         run: |
           EXTRA_ARGS=""
-          if [ "${{ matrix.python-version }}" = "3.11" ]; then
+          if [ "${{ matrix.python-version }}" = "3.11" ] && [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
             EXTRA_ARGS="--cov=src/risk_assessment --cov-report=xml --cov-report=html --cov-report=term-missing"
           fi
           uv run pytest tests/ -v --tb=short --maxfail=5 \
