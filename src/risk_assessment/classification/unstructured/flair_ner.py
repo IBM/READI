@@ -55,14 +55,14 @@ class FLAIREntityExtractor(EntityExtractor):
         for k, single_sentence in enumerate(sentences):
             sentence = Sentence(single_sentence)
             self.model.predict(sentence)
-            for entity in sentence.get_spans("ner"):
-                entities.append(
-                    Entity(
-                        entity.start_position + sentences_shift[k],
-                        entity.end_position + sentences_shift[k],
-                        self._convert_type(entity.get_label("ner").value),
-                        frozenset(["FLAIR"]),
-                    ),
+            entities.extend(
+                Entity(
+                    entity.start_position + sentences_shift[k],
+                    entity.end_position + sentences_shift[k],
+                    self._convert_type(entity.get_label("ner").value),
+                    frozenset(["FLAIR"]),
                 )
+                for entity in sentence.get_spans("ner")
+            )
 
         return entities

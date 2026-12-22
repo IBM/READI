@@ -29,8 +29,7 @@ class AccountsOfficeReferenceNumber(Identifier):
 
             if additional_digits is None:
                 return True  # 13 characters "validated"
-            else:
-                # validation to be c
-                return additional_digits[2:] in _valid_period_digits
+            # validation to be c
+            return additional_digits[2:] in _valid_period_digits
 
         return False

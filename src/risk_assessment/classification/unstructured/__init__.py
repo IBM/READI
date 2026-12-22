@@ -170,18 +170,16 @@ def merge_overlapping(entities: list[Entity]) -> list[Entity]:
                         del type_entity[next_pointer]
                         deleted = True
                         break
-                    else:
-                        # delete "next", next but not increase next
-                        del type_entity[next_pointer]
+                    # delete "next", next but not increase next
+                    del type_entity[next_pointer]
                 else:
                     if current_entity.end < next_entity.end:
                         # delete current, break and not increase current
                         del type_entity[current_pointer]
                         deleted = True
                         break
-                    else:
-                        # delete "next", next but not increase next
-                        del type_entity[next_pointer]
+                    # delete "next", next but not increase next
+                    del type_entity[next_pointer]
 
                 next_pointer += 1
 

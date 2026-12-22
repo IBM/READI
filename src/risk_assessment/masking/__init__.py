@@ -46,7 +46,7 @@ class NLPReport:
 
 
 def _load_entities(path: str | Path) -> NLPReport:
-    with open(path) as input:
+    with Path(path).open() as input:
         return NLPReport(**json.load(input))
 
 

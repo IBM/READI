@@ -223,20 +223,19 @@ class Person(Identifier):
 
         if len(parts) == 1:
             return self._name.is_of_this_type(text) or self._surname.is_of_this_type(text)
-        elif len(parts) == 2:
+        if len(parts) == 2:
             return (self._name.is_of_this_type(parts[0]) and self._surname.is_of_this_type(parts[1])) or (
                 self._name.is_of_this_type(parts[1]) and self._surname.is_of_this_type(parts[0])
             )
-        else:
-            valid_parts = [
-                part
-                for part in parts
-                if self._name.is_of_this_type(part)
-                or self._surname.is_of_this_type(part)
-                or self._suffix.is_of_this_type(part)
-                or self._prefix.is_of_this_type(part)
-            ]
-            return float(len(valid_parts)) >= float(len(parts)) * 0.9
+        valid_parts = [
+            part
+            for part in parts
+            if self._name.is_of_this_type(part)
+            or self._surname.is_of_this_type(part)
+            or self._suffix.is_of_this_type(part)
+            or self._prefix.is_of_this_type(part)
+        ]
+        return float(len(valid_parts)) >= float(len(parts)) * 0.9
 
 
 class Job(DictionaryIdentifier):

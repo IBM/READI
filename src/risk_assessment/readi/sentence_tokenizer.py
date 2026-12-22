@@ -80,12 +80,7 @@ class JASentenceTokenizerSimple(SentenceTokenizer):
 
     def span_tokenize(self, text: str) -> list[tuple[int, int]]:
         spans: list[tuple[int, int]] = []
-        split_points = []
-
-        for m in re.finditer(self.eos_pattern, text):
-            split_points.append(m.start())
-
-        split_points = sorted(split_points)
+        split_points = sorted(m.start() for m in re.finditer(self.eos_pattern, text))
 
         start = 0
         for split in split_points:

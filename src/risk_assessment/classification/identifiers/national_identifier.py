@@ -118,7 +118,7 @@ class TINGermany(Identifier):
 
     pattern = re.compile(
         r"^(([1-9]\d{11})|([1-9]\d \d{3} \d{3} \d{3})|([1-9][0-9])([,])(d{3})([,])(\d{3})([,])(\d{3})|([1-9][0-9])([.])(d{3})([.])(\d{3})([.])(\d{3})|([1-9][0-9])([\/])(d{3})([\/])(\d{3})([\/])(\d{3})|([1-9]\d{10}))$"
-    )  # noqa
+    )
 
     def check_last_digit(self, first_ten_digits: list[str], check_digit: str) -> bool:
         """Verify the check digit of a German TIN.
@@ -412,7 +412,7 @@ class MexicoCURP(Identifier):
             day = int(match.group(3), base=10)
             state = match.group(4)
             century_flag = match.group(5)
-            # parity = match.group(6)  # noqa
+            # parity = match.group(6)
 
             if all(c.isdigit() for c in century_flag):
                 year = int(f"20{year_2d}")
@@ -587,25 +587,20 @@ class RRNSouthKorea(Identifier):
 
         if re.match(self.pattern, text):
             text_wo_hyphen = re.sub(r"[-]", "", text)
-            if (
-                text[6] in ["3", "4", "7", "8"]
-                and int(text[:2]) > 20
-                or (text[6] in ["3", "4", "7", "8"] and int(text[:2]) == 20 and int(text[2:4]) in [11, 12])
+            if (text[6] in ["3", "4", "7", "8"] and int(text[:2]) > 20) or (
+                text[6] in ["3", "4", "7", "8"] and int(text[:2]) == 20 and int(text[2:4]) in [11, 12]
             ):
                 return True
-            else:
-                numbers = list(text_wo_hyphen)
-                check_weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5]
+            numbers = list(text_wo_hyphen)
+            check_weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5]
 
-                check_number = (
-                    11
-                    - sum([int(number) * weight for number, weight in zip(numbers[:-1], check_weights, strict=False)])
-                    % 11
-                ) % 10
-                if check_number == int(numbers[12]):
-                    return True
-                else:
-                    return False
+            check_number = (
+                11
+                - sum([int(number) * weight for number, weight in zip(numbers[:-1], check_weights, strict=False)]) % 11
+            ) % 10
+            if check_number == int(numbers[12]):
+                return True
+            return False
 
         return False
 
@@ -753,8 +748,7 @@ class NIFSpain(Identifier):
 
             if text[0] in NIFSpain.use_letter:
                 return text[-1] == NIFSpain.mapping[code]
-            else:
-                return text[-1] == str(code)
+            return text[-1] == str(code)
 
         return False
 
@@ -985,7 +979,6 @@ class NationalIdentity(Identifier):
         """
         if self.safe:
             return any(identifier.is_of_this_type(text) for identifier in self.with_check)
-        else:
-            return any(identifier.is_of_this_type(text) for identifier in self.with_check) or any(
-                identifier.is_of_this_type(text) for identifier in self.without_check
-            )
+        return any(identifier.is_of_this_type(text) for identifier in self.with_check) or any(
+            identifier.is_of_this_type(text) for identifier in self.without_check
+        )

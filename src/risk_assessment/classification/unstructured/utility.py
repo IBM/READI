@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -16,13 +17,13 @@ class AnnotationWriter:
         self.with_source = with_source
         try:
             if isinstance(file_name, str):
-                self._file_reference = open(file_name, "w")
+                self._file_reference = Path(file_name).open("w")
             elif isinstance(file_name, Path):
                 self._file_reference = file_name.open("w")
             else:
                 raise ValueError(f"file_name is expected to be either a str or a Path, {type(file_name)} found")
         except OSError as e:
-            print(f"Unable to open {file_name} because of {e}")
+            logging.getLogger(__name__).error(f"Unable to open {file_name} because of {e}")
             raise e
 
     def __enter__(self) -> AnnotationWriter:

@@ -271,11 +271,10 @@ class TCloseness(PrivacyConstraint):
     def _check(self, values: Series, column_information: ColumnInformation, histogram: Series, order: Series) -> bool:
         if column_information.column_class == ColumnClass.CATEGORICAL:
             return self._check_categorical(values, histogram, order)
-        elif column_information.column_class == ColumnClass.NUMERIC:
+        if column_information.column_class == ColumnClass.NUMERIC:
             return self._check_numerical(values, histogram, order)
 
-        else:
-            raise ValueError(f"Unsupported column class {column_information.column_class}")
+        raise ValueError(f"Unsupported column class {column_information.column_class}")
 
     def _check_numerical(self, values: Series, histogram: Series, order: Series) -> bool:
         local_histogram = values.value_counts()

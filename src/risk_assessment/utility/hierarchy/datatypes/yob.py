@@ -11,7 +11,7 @@ class YOBHierarchy(MaterializedHierarchy):
             (
                 [str(past_year)]
                 + [
-                    f"{str(past_year - (past_year % interval))}-{str(past_year - (past_year % interval) + interval)}"
+                    f"{past_year - (past_year % interval)!s}-{past_year - (past_year % interval) + interval!s}"
                     for interval in [2, 4, 8]
                 ]
                 + ["*"]
