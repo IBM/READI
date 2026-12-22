@@ -96,7 +96,7 @@ Interactive documentation is served at `http://localhost:8000/docs`.
 
 ## 📚 Documentation & tutorials
 
-- **API reference** — mkdocs-based portal in this repository: `uv run mkdocs serve` after installing `dev` extras (a hosted portal is planned)
+- **API reference** — hosted at [ibm.github.io/READI](https://ibm.github.io/READI/) (built with mkdocs; run `uv run mkdocs serve` for a local copy after installing the `dev` extras)
 - **Tutorials** — Jupyter notebooks in [`notebooks/`](./notebooks): [unstructured classification](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-data-classification.ipynb), [structured classification](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-classification.ipynb), [unstructured masking](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-masking.ipynb), [structured masking](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-masking.ipynb)
 - **Docstrings** — every public module is documented (numpy style)
 

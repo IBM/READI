@@ -1,5 +1,6 @@
 site_name: READI
 site_description: Risk Evaluation and De-Identification — data privacy risk assessment and de-identification toolkit
+site_url: https://ibm.github.io/READI/
 repo_url: https://github.com/IBM/READI
 repo_name: IBM/READI
 edit_uri: edit/main/docs/
