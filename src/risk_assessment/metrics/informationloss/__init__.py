@@ -359,13 +359,13 @@ def _calculate_max_entropy(column_frequencies: dict[Any, float], values: Series)
 
 def _generate_column_name_mapping(column_names: Index) -> dict[Any, str]:
     base_attempt = {
-        value: md5(str(value).encode()).hexdigest()  # nosec
-        for value in column_names  # nosec
+        value: md5(str(value).encode()).hexdigest()  # noqa: S324
+        for value in column_names
     }
 
     for original, mapped in base_attempt.items():
         while mapped in column_names:
-            mapped = md5(mapped.encode()).hexdigest()  # nosec
+            mapped = md5(mapped.encode()).hexdigest()  # noqa: S324
             base_attempt[original] = mapped
 
     return base_attempt

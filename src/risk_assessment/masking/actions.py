@@ -181,7 +181,9 @@ def random_from_series_factory(values: Series) -> Callable[[str, str], str]:
     pool = list(values)
 
     def _replace(_entity_type: str, _entity_text: str) -> str:
-        return str(choice(pool))
+        # Deliberately a plain (non-cryptographic) draw: the pool is the
+        # replacement vocabulary, so variety - not unpredictability - is the goal.
+        return str(choice(pool))  # noqa: S311
 
     return _replace
 

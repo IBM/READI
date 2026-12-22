@@ -89,7 +89,7 @@ pip install -e ".[dev]"
 pre-commit install
 ```
 
-This installs the project in [editable mode](https://setuptools.pypa.io/en/latest/userguide/development_mode.html) along with development tools (pytest, ruff, bandit, etc.).
+This installs the project in [editable mode](https://setuptools.pypa.io/en/latest/userguide/development_mode.html) along with development tools (pytest, ruff, ty, etc.).
 
 > 💡 **Tip**: Using `uv` provides significantly faster dependency resolution and installation compared to traditional `pip`.
 
@@ -104,7 +104,7 @@ READI ships several optional dependency groups that can be installed on top of t
 | `stanza` | [Stanza](https://stanfordnlp.github.io/stanza/) NLP pipeline — enables `STANZAEntityExtractor` and `STANZASentenceTokenizer`. The Python package is Apache 2.0; however, Stanza can optionally connect to the [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/) Java server, which is GPL-licensed. READI does not use that server bridge, but be aware of the GPL implications if you enable it separately. | `pip install "readi-privacy[stanza]"` |
 | `rest` | FastAPI server for the built-in REST API | `pip install "readi-privacy[rest]"` |
 | `presidio` | Microsoft Presidio analyzer integration | `pip install "readi-privacy[presidio]"` |
-| `dev` | Development tools (pytest, ruff, bandit, …) | `pip install "readi-privacy[dev]"` |
+| `dev` | Development tools (pytest, ruff, ty, …) | `pip install "readi-privacy[dev]"` |
 
 Multiple extras can be combined: `pip install "readi-privacy[stanza,rest]"`.
 
