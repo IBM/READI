@@ -28,7 +28,6 @@ def test_phone_examples_from_ITU_T_E_123():
 
 def test_general_phone():
     examples = [
-        # "(123)-456-7890",
         "+353-0876653255",
         "00353-0876653255",
         "+353-(087)6653255",

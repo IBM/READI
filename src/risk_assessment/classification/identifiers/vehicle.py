@@ -5,6 +5,7 @@ with checksum verification and World Manufacturer Identifier validation.
 """
 
 from re import Pattern, compile
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import Identifier
 
@@ -35,7 +36,7 @@ class VehicleIdentificationNumber(Identifier):
         r"^([ABCDEFGHJKLMNPRSTUVWXYZ0-9]{3})([ABCDEFGHJKLMNPRSTUVWXYZ0-9]{6})([ABCDEFGHJKLMNPRSTUVWXYZ0-9]{8})$"
     )
 
-    world_manufacturer_identifiers: set[str] = {
+    world_manufacturer_identifiers: ClassVar[set[str]] = {
         "AAA",
         "AAK",
         "AAM",
@@ -1430,7 +1431,7 @@ class VehicleIdentificationNumber(Identifier):
         "5KJ",
     }
 
-    us_wmi: set[str] = {
+    us_wmi: ClassVar[set[str]] = {
         "1A4",
         "1A8",
         "1AC",
@@ -1927,9 +1928,6 @@ class VehicleIdentificationNumber(Identifier):
 
         if wmi in self.us_wmi:
             return self._checksum_check(text)
-
-        # vehicle_description = matcher.group(2)
-        # vehicle_identifier = matcher.group(3)
 
         return True
 

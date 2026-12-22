@@ -105,11 +105,10 @@ class DRLEntityExtractor(MultiSourceEntityExtractor):
                             frozenset([self.name]),
                         )
                     )
-            else:
-                if identifier.is_of_this_type(snippet):
-                    identified_entities.append(
-                        Entity(begin, end, self._convert_type(str(identifier)), frozenset([self.name]))
-                    )
+            elif identifier.is_of_this_type(snippet):
+                identified_entities.append(
+                    Entity(begin, end, self._convert_type(str(identifier)), frozenset([self.name]))
+                )
 
 
 class ImprovedDRLEntityExtractor(DRLEntityExtractor):

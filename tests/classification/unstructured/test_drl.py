@@ -95,7 +95,7 @@ def test_shinglet_generator_with_examples():
 
     assert len(generated) == len(expected)
 
-    assert 0 == len(set(generated) - set(expected))
+    assert len(set(generated) - set(expected)) == 0
 
     for e, g in zip(expected, generated):
         assert e == g

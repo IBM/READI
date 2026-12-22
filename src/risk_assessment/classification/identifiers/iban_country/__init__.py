@@ -48,7 +48,7 @@ class IBANCountryValidator:
         """
         text = text[4:] + text[0:4]
 
-        return 1 == self.convert_to_int(text.upper()) % 97
+        return self.convert_to_int(text.upper()) % 97 == 1
 
     def convert_to_int(self, iban: str) -> int:
         """Convert IBAN string to integer for mod-97 calculation.
@@ -74,9 +74,7 @@ class IBANCountryValidator:
         Returns:
             True if IBAN matches pattern and has valid checksum, False otherwise.
         """
-        if self.get_pattern().fullmatch(text) and self.validate(text):
-            return True
-        return False
+        return bool(self.get_pattern().fullmatch(text) and self.validate(text))
 
     def get_pattern(self) -> Pattern[str]:
         """Get the regex pattern for this country's IBAN format.

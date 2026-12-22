@@ -139,12 +139,10 @@ def test_is_of_this_type_for_valid_patterns():
         "4/9/2007 9:34 am",
         "4/9/2007",
         "9:34 am",
-        # "4/9/2007   9:34 am",  # this is ridiculous
         "10/29/2009 1:53 PM",
         "12/28/2007 06:42:23",
         "Wed Apr 29, 2009",
         "3:00 PM",
-        # "Wed Apr 29, 2009  3:00 PM",  # this is ridiculous
         "August of 2008",
         "February 2004",
         "3/22/01 at 2:30PM",
@@ -267,12 +265,10 @@ def test_is_of_this_type_for_valid_patterns_fast():
         "4/9/2007 9:34 am",
         "4/9/2007",
         "9:34 am",
-        # "4/9/2007   9:34 am",  # this is ridiculous
         "10/29/2009 1:53 PM",
         "12/28/2007 06:42:23",
         "Wed Apr 29, 2009",
         "3:00 PM",
-        # "Wed Apr 29, 2009  3:00 PM",  # this is ridiculous
         "August of 2008",
         "February 2004",
         "3/22/01 at 2:30PM",

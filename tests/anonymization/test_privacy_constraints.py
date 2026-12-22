@@ -105,21 +105,6 @@ def test_entropy_ldiversity():
 def test_tcloseness_hierarchical_distance():
     partition_values = ["gastric ulcer", "gastritis", "stomach cancer"]
 
-    # hierarchy = MaterializedHierarchy(
-    #     [
-    #         ["bronchitis", "respiratory infection", "vascular and respiratory diseases", "all diseases"],
-    #         ["colitis", "colon diseases", "digestive system diseases", "all diseases"],
-    #         ["colon cancer", "colon diseases", "digestive system diseases", "all diseases"],
-    #         ["flu", "respiratory infection", "vascular and respiratory diseases", "all diseases"],
-    #         ["gastric ulcer", "stomach diseases", "digestive system diseases", "all diseases"],
-    #         ["gastritis", "stomach diseases", "digestive system diseases", "all diseases"],
-    #         ["pneumonia", "respiratory infection", "vascular and respiratory diseases", "all diseases"],
-    #         ["pulmonary edema", "vascular diseases", "vascular and respiratory diseases", "all diseases"],
-    #         ["pulmonary embolism", "vascular diseases", "vascular and respiratory diseases", "all diseases"],
-    #         ["stomach cancer", "stomach diseases", "digestive system diseases", "all diseases"],
-    #     ]
-    # )
-
     total_histogram = extract_histograms(
         pd.Series(
             [

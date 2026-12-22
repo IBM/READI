@@ -56,7 +56,6 @@ class HFEntityExtractor(EntityExtractor):
 
     def extract(self, text: str) -> list[Entity]:
         entities = self.ner(text)
-        # entities = self.__connect_entities(entities)
         filter_entities = self.__filter_spaces(entities, text)
 
         return [

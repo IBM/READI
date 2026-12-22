@@ -162,16 +162,18 @@ def test_ola():
     dataset = pd.DataFrame(
         [
             line.split(",")
-            for line in """01/01/2008,M,18
-01/01/2008,M,18
-01/01/2008,M,18
-01/01/2008,M,13
-01/01/2008,M,19
-02/01/2008,F,18
-02/01/2008,F,22
-02/01/2008,F,23
-02/01/2008,F,21
-01/01/2008,M,22""".split("\n")
+            for line in [
+                "01/01/2008,M,18",
+                "01/01/2008,M,18",
+                "01/01/2008,M,18",
+                "01/01/2008,M,13",
+                "01/01/2008,M,19",
+                "02/01/2008,F,18",
+                "02/01/2008,F,22",
+                "02/01/2008,F,23",
+                "02/01/2008,F,21",
+                "01/01/2008,M,22",
+            ]
         ]
     )
     dataset.rename(columns={number: f"Column {number}" for number in range(len(column_information))}, inplace=True)
@@ -236,16 +238,18 @@ def test_ola_ldiversity_distinct():
     dataset = pd.DataFrame(
         [
             line.split(",")
-            for line in """01/01/2008,M,18,Cancer
-01/01/2008,M,18,Cancer
-01/01/2008,M,18,HIV
-01/01/2008,M,13,HIV
-01/01/2008,M,19,HIV
-02/01/2008,F,18,Pneumonia
-02/01/2008,F,22,Pneumonia
-02/01/2008,F,23,Pneumonia
-02/01/2008,F,21,Flu
-01/01/2008,M,22,Flu""".split("\n")
+            for line in [
+                "01/01/2008,M,18,Cancer",
+                "01/01/2008,M,18,Cancer",
+                "01/01/2008,M,18,HIV",
+                "01/01/2008,M,13,HIV",
+                "01/01/2008,M,19,HIV",
+                "02/01/2008,F,18,Pneumonia",
+                "02/01/2008,F,22,Pneumonia",
+                "02/01/2008,F,23,Pneumonia",
+                "02/01/2008,F,21,Flu",
+                "01/01/2008,M,22,Flu",
+            ]
         ]
     )
     dataset.rename(columns={number: f"Column {number}" for number in range(len(column_information))}, inplace=True)

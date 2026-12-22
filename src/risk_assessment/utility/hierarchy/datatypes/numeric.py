@@ -38,9 +38,8 @@ class NumericalHierarchy(GeneralizationHierarchy):
         try:
             node_range_level = self.range / (np.power(2, self.height - level))
             node_index = int((value - self.min) / node_range_level)
-            if (value - self.min) % node_range_level == 0:
-                if value != self.min:
-                    node_index = node_index - 1
+            if (value - self.min) % node_range_level == 0 and value != self.min:
+                node_index = node_index - 1
             generalized_range_min = node_index * node_range_level + self.min
             generalized_range_max = (node_index + 1) * node_range_level + self.min
             if self.generalization_type == GeneralizationType.RANGE:

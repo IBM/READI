@@ -57,7 +57,7 @@ class NumericalRange:
         return self.max - self.min
 
     def contains(self, value: Any) -> bool:
-        return True if (float(value) in self.series.unique()) else False
+        return float(value) in self.series.unique()
 
     def __min__(self) -> float:
         return self.min

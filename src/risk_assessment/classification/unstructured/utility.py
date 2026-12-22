@@ -17,7 +17,7 @@ class AnnotationWriter:
         self.with_source = with_source
         try:
             if isinstance(file_name, str):
-                self._file_reference = Path(file_name).open("w")
+                self._file_reference = Path(file_name).open("w")  # noqa: SIM115 - lifetime managed by the context-manager protocol
             elif isinstance(file_name, Path):
                 self._file_reference = file_name.open("w")
             else:

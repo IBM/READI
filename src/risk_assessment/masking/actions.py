@@ -26,6 +26,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from hashlib import sha256
 from random import choice
+from typing import ClassVar
 
 from pandas import Series
 
@@ -59,7 +60,7 @@ class InMemoryMappingStorage(MappingStorage):
     …) and held in a class-level dictionary for the lifetime of the process.
     """
 
-    _known_mapping: dict[str, dict[str, str]] = defaultdict(dict)
+    _known_mapping: ClassVar[dict[str, dict[str, str]]] = defaultdict(dict)
 
     def get_or_create(self, type_name: str, value: str) -> str:
         """Return or create a sequential label for ``value`` under ``type_name``."""

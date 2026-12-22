@@ -23,9 +23,8 @@ def _valid_characters(text: str | None) -> bool:
     Returns:
         True if text is None, empty, or contains only valid URL characters, False otherwise.
     """
-    if text is not None:
-        if len(text):
-            return quote(text) == text
+    if text is not None and len(text):
+        return quote(text) == text
 
     return True
 
@@ -134,9 +133,7 @@ class IPv6(Identifier):
         """
         with suppress(AddressValueError):
             if IPv6Address(text) is not None:
-                if text == "::" and not allow_double_colon:
-                    return False
-                return True
+                return not (text == "::" and not allow_double_colon)
 
         return False
 
@@ -211,11 +208,9 @@ class URI(Identifier):
 
             if result is not None:
                 if result.scheme and _valid_scheme(result.scheme):
-                    if _valid_hostname(result.hostname):
-                        if _valid_characters(result.path):
-                            return True
-                else:
-                    if text.startswith("www.") or text.startswith("mail."):
-                        return self.is_of_this_type(f"http://{text}")
+                    if _valid_hostname(result.hostname) and _valid_characters(result.path):
+                        return True
+                elif text.startswith("www.") or text.startswith("mail."):
+                    return self.is_of_this_type(f"http://{text}")
 
         return False
