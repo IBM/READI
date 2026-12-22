@@ -27,34 +27,34 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "datasets==5.2.0",
-    "fastparquet==2026.11.0",
-    "google-re2==1.1.20261208",
-    "mecab-python3==1.0.12",
-    "nltk==3.10.4",
-    "opt_einsum==3.4.0",
-    "pandas==3.1.2",
-    "pyarrow==27.0.0",
-    "python-dotenv==1.2.4",
-    "pytz==2026.6",
+    "datasets>=5.2.0",
+    "fastparquet>=2026.11.0",
+    "google-re2>=1.1.20261208",
+    "mecab-python3>=1.0.12",
+    "nltk>=3.10.4",
+    "opt_einsum>=3.4.0",
+    "pandas>=3.1.2",
+    "pyarrow>=27.0.0",
+    "python-dotenv>=1.2.4",
+    "pytz>=2026.6",
     "scipy>=1.17.1",
-    "spacy==3.8.21",
-    "SPARQLWrapper==2.0.0",
-    "tika==3.4.0",
-    "transformers==5.27.1",
-    "unidic-lite==1.0.8",
-    "urllib3==2.8.1",
-    "word2number==1.1",
+    "spacy>=3.8.21",
+    "SPARQLWrapper>=2.0.0",
+    "tika>=3.4.0",
+    "transformers>=5.27.1",
+    "unidic-lite>=1.0.8",
+    "urllib3>=2.8.1",
+    "word2number>=1.1",
 ]
 [project.optional-dependencies]
 stanza = [
-  "stanza==1.15.1",
+  "stanza>=1.15.1",
 ]
 rest = [
-  "fastapi==0.168.4",
+  "fastapi>=0.168.4",
 ]
 presidio = [
-  "presidio-analyzer==2.2.366",
+  "presidio-analyzer>=2.2.366",
 ]
 dev = [
   "faker",
