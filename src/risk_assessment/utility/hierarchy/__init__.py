@@ -22,7 +22,7 @@ class GeneralizationNode:
         self.coverage: dict[str, GeneralizationNode] = {}
 
         if parent is not None:
-            self.ancestors = [parent] + parent.ancestors
+            self.ancestors = [parent, *parent.ancestors]
             parent.children.append(self)
             self.level = parent.level - 1
 
@@ -44,7 +44,7 @@ class GeneralizationNode:
         if self.is_leaf:
             return []
 
-        return sum([[child] if child.is_leaf else child.leaves() for child in self.children], [])
+        return [leaf for child in self.children for leaf in ([child] if child.is_leaf else child.leaves())]
 
 
 class NumericalRange:
@@ -140,9 +140,9 @@ class MaterializedHierarchy(GeneralizationHierarchy):
     def __getitem__(self, key: str | None) -> GeneralizationNode:
         if key in self.nodes:
             return self.nodes[key]
-        elif str(key) in self.nodes:
+        if str(key) in self.nodes:
             return self.nodes[str(key)]
-        raise KeyError(f"{str(key)} ({type(key)})")
+        raise KeyError(f"{key!s} ({type(key)})")
 
     def __len__(self) -> int:
         return self.max_height

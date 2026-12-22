@@ -175,9 +175,8 @@ def test_tcloseness_numeric():
 
     column_information: list[ColumnInformation] = [
         ColumnInformation(ColumnType.SENSITIVE, ColumnClass.NUMERIC),
+        *(ColumnInformation() for _ in range(1, len(dataset.columns))),
     ]
-    for _ in range(1, len(dataset.columns)):
-        column_information.append(ColumnInformation())
 
     constraint = TCloseness(0.5)
     constraint.initialize(dataset, column_information)
@@ -193,9 +192,8 @@ def test_tcloseness_categorical():
 
     column_information: list[ColumnInformation] = [
         ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        *(ColumnInformation() for _ in range(1, len(dataset.columns))),
     ]
-    for _ in range(1, len(dataset.columns)):
-        column_information.append(ColumnInformation())
 
     constraint = TCloseness(0.5)
     constraint.initialize(dataset, column_information)
@@ -208,9 +206,8 @@ def test_tcloseness_numeric_fail():
 
     column_information: list[ColumnInformation] = [
         ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        *(ColumnInformation() for _ in range(1, len(dataset.columns))),
     ]
-    for _ in range(1, len(dataset.columns)):
-        column_information.append(ColumnInformation())
 
     constraint = TCloseness(0.1)
     constraint.initialize(dataset, column_information)

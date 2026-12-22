@@ -515,7 +515,7 @@ class ZipCode(Identifier):
         if len(text) == 5:
             with suppress(ValueError):
                 int_code = int(text, base=10)
-                for _, (m, M) in self.valid_codes.items():
+                for m, M in self.valid_codes.values():
                     if m <= int_code <= M:
                         return True
 

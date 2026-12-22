@@ -81,8 +81,7 @@ def _valid_hostname(text: str | None) -> bool:
     """
     if text is None or _valid_characters(text):
         return True
-    else:
-        return _valid_ipv6_hostname(text)
+    return _valid_ipv6_hostname(text)
 
 
 class IPv4(Identifier):

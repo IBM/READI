@@ -1,4 +1,4 @@
-from sys import stderr
+import logging
 
 import spacy
 from spacy.language import Language
@@ -7,6 +7,8 @@ from risk_assessment.classification.unstructured import Entity, EntityExtractor
 from risk_assessment.classification.unstructured.pos_utility import (
     part_of_speech_mapper,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class SpacyPOSEntityExtractor(EntityExtractor):
@@ -18,9 +20,8 @@ class SpacyPOSEntityExtractor(EntityExtractor):
         try:
             self.model = spacy.load(model_name)
         except OSError:
-            print(
-                "Downloading language model for the spaCy POS tagger\n(don't worry, this will only happen once)",
-                file=stderr,
+            logger.info(
+                "Downloading language model for the spaCy POS tagger\n(don't worry, this will only happen once)"
             )
             from spacy.cli import download
 

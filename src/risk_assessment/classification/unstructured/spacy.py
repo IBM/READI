@@ -1,8 +1,10 @@
-from sys import stderr
+import logging
 
 import spacy
 
 from risk_assessment.classification.unstructured import Entity, EntityExtractor
+
+logger = logging.getLogger(__name__)
 
 
 class SpacyEntityExtractor(EntityExtractor):
@@ -19,9 +21,8 @@ class SpacyEntityExtractor(EntityExtractor):
         try:
             self.model = spacy.load(model_name)
         except OSError:
-            print(
-                "Downloading language model for the spaCy Entity Detector\n(don't worry, this will only happen once)",
-                file=stderr,
+            logger.info(
+                "Downloading language model for the spaCy Entity Detector\n(don't worry, this will only happen once)"
             )
             from spacy.cli import download
 

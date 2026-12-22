@@ -82,6 +82,5 @@ class CreditCard(LuhnIdentifier):
             if pattern.match(text):
                 if self.check_luhn(text):
                     return 0
-                else:
-                    return 1
+                return 1
         return 2

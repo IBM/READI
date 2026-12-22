@@ -105,8 +105,7 @@ class Aggregator:
     def filter_if_instructed(self, entities: list[Entity]) -> list[Entity]:
         if self.configuration.to_report_only is None:
             return entities
-        else:
-            return [entity for entity in entities if entity.entity_type in self.configuration.to_report_only]
+        return [entity for entity in entities if entity.entity_type in self.configuration.to_report_only]
 
     def aggregate_over_contained(self, entities: list[Entity]) -> tuple[list[Entity], list[Entity]]:
         def build_marker(entity: Entity) -> tuple[int, int, str, frozenset[str]]:

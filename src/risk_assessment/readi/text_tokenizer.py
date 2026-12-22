@@ -154,7 +154,7 @@ class LMTokenizer(BaseTokenizer):
         self.device = device
         self.tokenizer: PreTrainedTokenizer | PreTrainedTokenizerFast = cast(
             PreTrainedTokenizer | PreTrainedTokenizerFast,
-            AutoTokenizer.from_pretrained(model_name),  # nosec
+            AutoTokenizer.from_pretrained(model_name),
         )
 
     def span_tokenize(self, text: str) -> list[tuple[int, int]]:

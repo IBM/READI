@@ -31,12 +31,12 @@ def test_more_than_one_type() -> None:
     after = merge_overlapping(before)
 
     assert len(after) == 2
-    bar = [e for e in after if e.entity_type == "BAR"][0]
+    bar = next(e for e in after if e.entity_type == "BAR")
 
     assert bar.start == 0
     assert bar.end == 40
 
-    foo = [e for e in after if e.entity_type == "FOO"][0]
+    foo = next(e for e in after if e.entity_type == "FOO")
 
     assert foo.start == 0
     assert foo.end == 30

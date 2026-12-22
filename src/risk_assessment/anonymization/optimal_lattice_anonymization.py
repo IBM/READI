@@ -83,7 +83,7 @@ def _generalized_dataset(
             hierarchy = column.hierarchy
 
             if hierarchy is None:
-                raise ValueError(f"Hierarchy for column {str(column_name)} is not defined")
+                raise ValueError(f"Hierarchy for column {column_name!s} is not defined")
 
             dataset[column_name] = dataset[column_name].transform(
                 # lambda value: hierarchy.encode(value, generalization_levels[index])
@@ -93,7 +93,7 @@ def _generalized_dataset(
             hierarchy = column.hierarchy
 
             if hierarchy is None:
-                raise ValueError(f"Hierarchy for column {str(column_name)} is not defined")
+                raise ValueError(f"Hierarchy for column {column_name!s} is not defined")
 
             dataset[column_name] = dataset[column_name].transform(
                 # lambda value: hierarchy.encode(value, generalization_levels[index])
@@ -339,9 +339,9 @@ class Lattice:
         for level in levels:
             nodes = self._lattice[level]
 
-            for node in nodes:
-                if node.is_anonymous and self._matches_maximum_exploration_level(node):
-                    matches.append(node)
+            matches.extend(
+                node for node in nodes if node.is_anonymous and self._matches_maximum_exploration_level(node)
+            )
 
         return matches
 
@@ -469,19 +469,16 @@ class OLA(AnonymizationAlgorithm):
                             best_node.values,
                         ),
                     )
-                else:
-                    return (
-                        self._anonymize_dataset(dataset, column_information, best_node),
-                        AnonymizationReport(
-                            best_node.is_anonymous,
-                            0.0,
-                            best_node.values,
-                        ),
-                    )
-            else:
-                return (dataset, AnonymizationReport(False))
-        else:
-            raise RuntimeError("Unable to find suitable generalization")
+                return (
+                    self._anonymize_dataset(dataset, column_information, best_node),
+                    AnonymizationReport(
+                        best_node.is_anonymous,
+                        0.0,
+                        best_node.values,
+                    ),
+                )
+            return (dataset, AnonymizationReport(False))
+        raise RuntimeError("Unable to find suitable generalization")
 
     def _select_minimal_loss_on_level(self, nodes: list[LatticeNode]) -> LatticeNode:
         best_node: LatticeNode | None = None
@@ -495,8 +492,7 @@ class OLA(AnonymizationAlgorithm):
 
         if best_node is not None:
             return best_node
-        else:
-            raise RuntimeError()
+        raise RuntimeError()
 
     def _anonymize_dataset(
         self, dataset: DataFrame, column_information: list[ColumnInformation], node: LatticeNode
