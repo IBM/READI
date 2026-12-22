@@ -1,130 +1,88 @@
 # 🔒 READI - Risk Evaluation and De-Identification
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Python](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-blue.svg)](https://www.python.org/downloads/)
+[![Python](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13%20|%203.14-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/IBM/READI/actions/workflows/ci.yml/badge.svg)](https://github.com/IBM/READI/actions/workflows/ci.yml)
 [![Publish to PyPI](https://github.com/IBM/READI/actions/workflows/publish.yml/badge.svg)](https://github.com/IBM/READI/actions/workflows/publish.yml)
 [![PyPI](https://img.shields.io/pypi/v/READI.svg)](https://pypi.org/project/readi-privacy/)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-> **Privacy-preserving AI made simple** - A comprehensive toolkit for data privacy risk assessment and de-identification in Python-based ML pipelines.
+> **The privacy engine for AI data pipelines** — detect, mitigate, and assess privacy risk in Python, from free text to tabular data.
 
-READI augments the functionalities provided by [IBM Data Privacy Toolkit](https://github.com/IBM/data-privacy-toolkit), offering state-of-the-art capabilities for detecting Personal and Sensitive Information in unstructured documents. Built for modern compliance frameworks and AI model training workflows.
-
----
-
-## ✨ Features
-
-- 🎯 **Advanced PII Detection** - Identify personal and sensitive information across multiple data types
-- 🔄 **Seamless Integration** - Low-effort integration with existing ML pipelines
-- 📊 **Structured & Unstructured Data** - Support for both data formats
-- 🌐 **REST API** - Easy-to-use HTTP interface for remote processing
-- 🧪 **Extensible Framework** - Modular design for custom privacy requirements
-- 📝 **Comprehensive Examples** - Jupyter notebooks with real-world use cases
+READI is a pip-installable engine that slots into data and ML pipelines: find personal and sensitive information, apply de-identification, and quantify residual privacy risk. It descends from the [IBM Data Privacy Toolkit](https://github.com/IBM/data-privacy-toolkit) lineage and is built for modern compliance workflows (GDPR, HIPAA, EU AI Act) and AI model training pipelines.
 
 ---
 
-## 🚀 Quick Start
+## ⚙️ What it does
 
-### Prerequisites
+### 1. Detect — find PII and PHI in text and tables
 
-- Python 3.11 or higher
-- Git with [git-lfs](https://git-lfs.com/) support (for large files >50 MB)
-- [uv](https://docs.astral.sh/uv/) (recommended) - A fast Python package installer
+40+ identifier types across six locales (US, UK, IT, GR, JP + international) — SSN, IBAN, ICD-9/10/11, DEA numbers, credit cards, VIN, SWIFT and more — combined with pluggable NER extractors (Hugging Face transformers, spaCy, Stanza, Microsoft Presidio) and relation-extraction filtering for messy clinical text.
 
-### Installation
+```python
+from risk_assessment.readi.analyzer import READIAnalyzer
 
-**Simplest: install from PyPI**
+analyzer = READIAnalyzer()  # PHI out of the box; use DetectionType.PII for PII
+entities = analyzer.detect("John Doe can be reached at john.doe@example.com")
+```
+
+### 2. Mitigate — mask text, anonymize tables
+
+For free text, a policy-driven masking framework (redaction, tagging, hashing, format-preserving):
+
+```python
+from risk_assessment.masking import cleanse_dataframe_field
+from risk_assessment.masking.actions import format_preserving_redact, tagging_factory
+
+policy = {"Email": tagging_factory(), "CreditCardNumber": format_preserving_redact}
+cleaned = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
+```
+
+For tabular data, lattice-based anonymization with formal privacy constraints (k-anonymity, l-diversity, t-closeness) via Mondrian, OLA and FLASH:
+
+```python
+from risk_assessment.anonymization import KAnonymity, TCloseness
+from risk_assessment.anonymization.mondrian import Mondrian, MondrianOptions
+
+constraints = [KAnonymity(k=5), TCloseness(t=0.2)]
+options = MondrianOptions(privacy_constraints=constraints)
+anonymized_df, report = Mondrian(options).anonymize(df, column_information)
+```
+
+### 3. Assess risk — quantify what remains
+
+Quasi-identifier discovery (DUCC and brute-force search), re-identification and uniqueness estimation, and information-loss metrics that quantify the utility/privacy trade-off of every mitigation — the analysis your DPIA and data-governance reviews need.
+
+---
+
+## 🚀 Installation
+
 ```bash
 pip install readi-privacy
 ```
 
-**Using uv (10-100x faster)**
-```bash
-# Install uv if you haven't already
-curl -LsSf https://astral.sh/uv/install.sh | sh
+Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install readi-privacy`. Requires Python 3.11+. Install from source with `pip install -e .` after cloning.
 
-# Create and activate virtual environment
-uv venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+| Optional extra | What it adds |
+|-------|-------------|
+| `stanza` | [Stanza](https://stanfordnlp.github.io/stanza/) NLP extractors. The Python package is Apache 2.0; Stanza can optionally connect to the [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/) Java server, which is GPL-licensed. READI does not use that server bridge, but be aware of the GPL implications if you enable it separately. |
+| `rest` | FastAPI server for the REST API below |
+| `presidio` | Microsoft Presidio analyzer integration |
+| `dev` | Development tools (pytest, ruff, ty, …) |
 
-# Install READI
-uv pip install readi-privacy
-```
-
-**Install from source:**
-```bash
-git clone https://github.com/IBM/READI.git
-cd READI
-
-# With uv (recommended)
-uv pip install -e .
-
-# Or with pip
-pip install -e .
-```
+Combine freely: `pip install "readi-privacy[stanza,rest]"`.
 
 ---
 
-## 💻 Development Setup
+## 🌐 REST API
 
-For contributors and developers:
-
-**Recommended: Using uv**
-```bash
-# Install in editable mode with all development dependencies
-uv pip install -e ".[dev]"
-
-# Set up pre-commit hooks (recommended)
-pre-commit install
-```
-
-**Alternative: Using pip**
-```bash
-# Install in editable mode with all development dependencies
-pip install -e ".[dev]"
-
-# Set up pre-commit hooks (recommended)
-pre-commit install
-```
-
-This installs the project in [editable mode](https://setuptools.pypa.io/en/latest/userguide/development_mode.html) along with development tools (pytest, ruff, ty, etc.).
-
-> 💡 **Tip**: Using `uv` provides significantly faster dependency resolution and installation compared to traditional `pip`.
-
----
-
-## 🔌 Optional Extras
-
-READI ships several optional dependency groups that can be installed on top of the base package:
-
-| Extra | What it adds | Install command |
-|-------|-------------|-----------------|
-| `stanza` | [Stanza](https://stanfordnlp.github.io/stanza/) NLP pipeline — enables `STANZAEntityExtractor` and `STANZASentenceTokenizer`. The Python package is Apache 2.0; however, Stanza can optionally connect to the [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/) Java server, which is GPL-licensed. READI does not use that server bridge, but be aware of the GPL implications if you enable it separately. | `pip install "readi-privacy[stanza]"` |
-| `rest` | FastAPI server for the built-in REST API | `pip install "readi-privacy[rest]"` |
-| `presidio` | Microsoft Presidio analyzer integration | `pip install "readi-privacy[presidio]"` |
-| `dev` | Development tools (pytest, ruff, ty, …) | `pip install "readi-privacy[dev]"` |
-
-Multiple extras can be combined: `pip install "readi-privacy[stanza,rest]"`.
-
----
-
-## 🌐 REST API Usage
-
-READI provides a simple REST API for remote processing.
-
-### Setup
+For remote and service-oriented processing:
 
 ```bash
-# Install with REST API support
-pip install -e '.[rest]'
-
-# Start the server
+pip install 'readi-privacy[rest]'
 uvicorn risk_assessment.entry_points.rest.api:app
 ```
-
-### Example Request
 
 ```bash
 curl -H 'Content-Type: application/json' \
@@ -132,49 +90,37 @@ curl -H 'Content-Type: application/json' \
      --data-raw '{"text":"My text with email: john@gmail.com"}'
 ```
 
-The API will be available at `http://localhost:8000` with interactive documentation at `/docs`.
+Interactive documentation is served at `http://localhost:8000/docs`.
 
 ---
 
-## 📚 Examples & Tutorials
+## 📚 Documentation & tutorials
 
-Explore our comprehensive Jupyter notebooks in the [`notebooks/`](./notebooks) directory:
+- **API reference** — mkdocs-based portal in this repository: `uv run mkdocs serve` after installing `dev` extras (a hosted portal is planned)
+- **Tutorials** — Jupyter notebooks in [`notebooks/`](./notebooks): [unstructured classification](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-data-classification.ipynb), [structured classification](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-classification.ipynb), [unstructured masking](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-masking.ipynb), [structured masking](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-masking.ipynb)
+- **Docstrings** — every public module is documented (numpy style)
 
-| Notebook | Description |
-|----------|-------------|
-| [**Unstructured Data Classification**](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-data-classification.ipynb) | General overview of READI API for free-text processing |
-| [**Structured Data Classification**](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-classification.ipynb) | Working with tabular and structured datasets |
-| [**Unstructured Data Masking**](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-masking.ipynb) | Applying masking actions (redaction, tagging, hash) after PII classification |
-| [**Structured Data Masking**](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-masking.ipynb) | Column classification followed by per-type masking of tabular data |
+### Evaluation
 
----
-
-## 📖 Documentation
-
-For detailed documentation, API references, and advanced usage patterns, please refer to the [`notebooks/`](./notebooks) directory and the inline docstrings throughout the source code. A hosted documentation portal is planned for a future release.
+Detection quality and utility preservation are evaluated with academic-grade benchmarks on public de-identification corpora; results will be published alongside the [research](#-research-publications--funding) below. READI's detection and anonymization components come from peer-reviewed work, and rigorous evaluation is a design requirement here — not an afterthought.
 
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details on:
-
-- Code style and standards
-- Testing requirements
-- Pull request process
-- Development workflow
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for code style, testing requirements, and the PR process. Development setup: `uv pip install -e ".[dev]"` then `pre-commit install`. Good first issues are marked on the [issue tracker](https://github.com/IBM/READI/issues).
 
 ---
 
 ## 📄 License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+Apache License 2.0 — see [LICENSE](LICENSE).
 
 ---
 
-## 📌 How to Cite
+## 🎓 Research, publications & funding
 
-If you use READI in academic work, please cite the most relevant publication from the references below. A general citation entry is:
+READI is built on years of privacy research at IBM, and its components are grounded in peer-reviewed work. If you use READI in academic work, cite the most relevant publication below, or the software itself:
 
 ```bibtex
 @software{readi_ibm,
@@ -185,7 +131,7 @@ If you use READI in academic work, please cite the most relevant publication fro
 }
 ```
 
-When your usage specifically relates to unstructured document de-identification, prefer citing:
+For unstructured document de-identification specifically, prefer:
 
 ```bibtex
 @article{nedoshivina2024pragmatic,
@@ -198,11 +144,7 @@ When your usage specifically relates to unstructured document de-identification,
 }
 ```
 
----
-
-## 📚 Academic References
-
-READI is built on years of privacy research. Key publications:
+**Key publications**
 
 1. **Nedoshivina, L., Halimi, A., Bettencourt-Silva, J., & Braghin, S.** (2024). *Pragmatic De-Identification of Cross-Domain Unstructured Documents: A Utility-Preserving Approach with Relation Extraction Filtering.* AMIA Summits on Translational Science Proceedings, 2024, 85.
 
@@ -218,11 +160,7 @@ READI is built on years of privacy research. Key publications:
 
 7. **Gkoulalas-Divanis, A., & Braghin, S.** (2015). *Efficient algorithms for identifying privacy vulnerabilities.* 2015 IEEE First International Smart Cities Conference (ISC2), pp. 1-8. [DOI: 10.1109/ISC2.2015.7366170](https://doi.org/10.1109/ISC2.2015.7366170)
 
----
-
-## 🙏 Acknowledgment
-
-This project is partly supported by the Innovative Health Initiative Joint Undertaking (IHI JU) under Grant Agreement No. 101172997 – SEARCH, and by the European Union’s Horizon research and innovation programme under Grant Agreement No. 101298664 - RegulAIze.
+**Funding** — this project is partly supported by the Innovative Health Initiative Joint Undertaking (IHI JU) under Grant Agreement No. 101172997 – SEARCH, and by the European Union's Horizon research and innovation programme under Grant Agreement No. 101298664 - RegulAIze.
 
 ---
 
@@ -238,6 +176,6 @@ This project is partly supported by the Innovative Health Initiative Joint Under
 
 **Built with ❤️ by IBM Research**
 
-[Documentation](https://github.com/IBM/READI) • [Examples](./notebooks) • [Contributing](CONTRIBUTING.md) • [License](LICENSE)
+[Documentation](./docs) • [Tutorials](./notebooks) • [Contributing](CONTRIBUTING.md) • [License](LICENSE)
 
 </div>
