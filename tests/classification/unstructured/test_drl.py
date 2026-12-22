@@ -133,7 +133,7 @@ def test_from_secBU():
         identifiers=[
             IP(),
             RegexIdentifier("TICKET_ID", [re.compile(r"SOCP\d+")]),
-            RegexIdentifier("USERNAME", [re.compile(r"user ([:alnum:]{3,})")]),
+            RegexIdentifier("USERNAME", [re.compile(r"user ([A-Za-z0-9]{3,})")]),
             Phone(),
         ],
         tokenizer=WordPunctTokenizer(),
