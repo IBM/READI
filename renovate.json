@@ -20,10 +20,13 @@
       "groupName": "python dependencies"
     },
     {
-      "description": "Group minor/patch GitHub Actions bumps into one PR",
+      "description": "Group minor/patch GitHub Actions bumps into one PR and automerge on green CI",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "github actions"
+      "groupName": "github actions",
+      "automerge": true,
+      "automergeStrategy": "squash",
+      "platformAutomerge": true
     }
   ]
 }
