@@ -54,7 +54,7 @@ class ICDv9(Identifier):
                 if len(record) != 7:
                     continue
 
-                [code, short_name, full_name, chapter_code, chapter_name, category_code, category_name] = record
+                code, short_name, full_name, _, _, _, _ = record
 
                 self.codes.add(code)
                 self.names.add(short_name.casefold())
@@ -160,7 +160,7 @@ class ICDv10(Identifier):
                 if len(record) != 6:
                     continue
 
-                [code, full_name, category_code, category_name, chapter_code, chapter_name] = record
+                code, full_name, _, _, _, _ = record
 
                 self.codes.add(code)
                 self.names.add(full_name.casefold())

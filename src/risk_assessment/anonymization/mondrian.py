@@ -191,7 +191,7 @@ class MondrianPartition:
 
             dividend = value_range.range()
         else:
-            raise ValueError(f"ColumnClass type not supported {str(column_information.column_class)}")
+            raise ValueError(f"ColumnClass type not supported {column_information.column_class!s}")
 
         width = self._widths[index]
 
@@ -207,18 +207,16 @@ class MondrianPartition:
         real_dimension = self._quasi_columns[dimension]
         if self._column_information[real_dimension].column_class == ColumnClass.CATEGORICAL:
             return self._split_categorical(real_dimension)
-        elif self._column_information[real_dimension].column_class == ColumnClass.NUMERIC:
+        if self._column_information[real_dimension].column_class == ColumnClass.NUMERIC:
             return self._split_numerical(real_dimension)
-        else:
-            raise ValueError(f"Column class not supported {self._column_information[real_dimension].column_class}")
+        raise ValueError(f"Column class not supported {self._column_information[real_dimension].column_class}")
 
     def _split_categorical(self, dimension: int) -> list[MondrianPartition]:
         if self._option.split_strategy == MondrianSplitStrategy.ORDER_BASED:
             return self._split_categorical_order_based(dimension)
-        elif self._option.split_strategy == MondrianSplitStrategy.HIERARCHY_BASED:
+        if self._option.split_strategy == MondrianSplitStrategy.HIERARCHY_BASED:
             return self._split_categorical_hierarchy_based(dimension)
-        else:
-            raise ValueError(f"Split strategy not supported; {self._option.split_strategy}")
+        raise ValueError(f"Split strategy not supported; {self._option.split_strategy}")
 
     def _split_categorical_order_based(self, dimension: int) -> list[MondrianPartition]:
         column_name = self._dataset.columns[dimension]
@@ -407,7 +405,7 @@ def _create_middles_and_widths(
                 middle.append(MondrianPartition.generate_middle_key(value_range.min, value_range.max))
                 width.append(Interval(value_range.min, value_range.max))
             else:
-                raise ValueError(f"ColumnClass type not supported {str(c_i.column_class)}")
+                raise ValueError(f"ColumnClass type not supported {c_i.column_class!s}")
         else:
             middle.append(None)
             width.append(None)
@@ -473,11 +471,7 @@ class Mondrian(AnonymizationAlgorithm):
         if 0 == len(sub_partitions):
             partition.disallow(dimension)
             return self._anonymize(partition, level + 1)
-        else:
-            return sum(
-                [self._anonymize(sub_partition, level + 1) for sub_partition in sub_partitions],
-                [],
-            )
+        return [p for sub_partition in sub_partitions for p in self._anonymize(sub_partition, level + 1)]
 
     def _anonymize_dataset(self, partitions: list[MondrianPartition]) -> DataFrame:
         return pd.concat([partition.anonymize_dataset() for partition in partitions])

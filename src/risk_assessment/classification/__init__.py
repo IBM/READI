@@ -89,8 +89,7 @@ def create_instance_if_required(identifier: Identifier | str) -> Identifier:
     """
     if isinstance(identifier, Identifier):
         return identifier
-    else:
-        return create_instance(identifier)
+    return create_instance(identifier)
 
 
 def build_identifiers(specs: list[Identifier | str]) -> list[Identifier]:

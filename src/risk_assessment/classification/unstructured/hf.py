@@ -35,8 +35,8 @@ class HFEntityExtractor(EntityExtractor):
             type_mapping = {}
         super().__init__(type_mapping)
 
-        self.model = AutoModelForTokenClassification.from_pretrained(model_path)  # nosec
-        self.tokenizer = AutoTokenizer.from_pretrained(model_path)  # nosec
+        self.model = AutoModelForTokenClassification.from_pretrained(model_path)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
         if torch.backends.mps.is_available():
             self.device = "mps"
         elif torch.cuda.is_available():
@@ -116,9 +116,7 @@ class HFEntityExtractor(EntityExtractor):
                         current_end = entity_list[i]["end"]
 
             for group in subgroups:
-                entity: dict[str, Any] = {}
-                for key, value in group[0].items():
-                    entity[key] = value
+                entity: dict[str, Any] = dict(group[0])
 
                 for i in range(1, len(group)):
                     entity["word"] = entity["word"] + " " + group[i]["word"]
@@ -151,9 +149,7 @@ class HFEntityExtractor(EntityExtractor):
                         current_tag = entity_list[i]["entity"]
 
             for group in subgroups:
-                entity: dict[str, Any] = {}
-                for key, value in group[0].items():
-                    entity[key] = value
+                entity: dict[str, Any] = dict(group[0])
                 for i in range(1, len(group)):
                     entity["word"] = entity["word"] + " " + group[i]["word"]
                     entity["end"] = group[i]["end"]

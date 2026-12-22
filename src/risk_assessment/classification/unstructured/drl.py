@@ -200,8 +200,4 @@ class ImprovedDRLEntityExtractor(DRLEntityExtractor):
 
         split_points = self.find_split_point(unique_spans)
         merged_spans = self.merge_spans(split_points)
-        filtered_spans: list[tuple[int, int]] = []
-        for span in merged_spans:
-            if text[span[0] : span[1]] != " ":
-                filtered_spans.append(span)
-        return filtered_spans
+        return [span for span in merged_spans if text[span[0] : span[1]] != " "]

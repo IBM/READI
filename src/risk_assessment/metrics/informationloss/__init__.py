@@ -172,8 +172,7 @@ def average_equivalence_class_size(
 
     if options.normalized:
         return average_equivalence_class_size / options.k
-    else:
-        return average_equivalence_class_size
+    return average_equivalence_class_size
 
 
 def _report_for_column_with_transformation_level() -> float:
@@ -188,7 +187,7 @@ def _get_loss_categorical(value: Any, column_information: ColumnInformation) -> 
     level: int = hierarchy.node_level(value)
 
     if level < 0:
-        raise RuntimeError(f"Unknown level for value {value}, column info: {str(column_information)}")
+        raise RuntimeError(f"Unknown level for value {value}, column info: {column_information!s}")
 
     if level == 0:
         return 0.0
@@ -225,8 +224,7 @@ def _report_for_column(
 ) -> float:
     if transformation_levels is None:
         return _report_for_column_without_transformation_level(original, anonymized, column_information)
-    else:
-        return _report_for_column_with_transformation_level()
+    return _report_for_column_with_transformation_level()
 
 
 def _categorical_precision_report_per_quasi_column(
@@ -510,7 +508,7 @@ def _get_value_loss(value: Any, column_information: ColumnInformation) -> float:
             return 0.0
 
         return (leaves - 1) / (hierarchy.leaves_for_node(hierarchy.top_term) - 1)
-    elif column_information.column_class == ColumnClass.NUMERIC:
+    if column_information.column_class == ColumnClass.NUMERIC:
         numeric_range = column_information.range
 
         if numeric_range is None:

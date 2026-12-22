@@ -351,7 +351,7 @@ class LanguageBasedDictionaryIdentifier(DictionaryIdentifier):
             data: Dictionary mapping language codes to lists of terms.
             case_sensitive: If False, matching is case-insensitive (default: True).
         """
-        super().__init__(type_name, sum(data.values(), []), case_sensitive)
+        super().__init__(type_name, [term for terms in data.values() for term in terms], case_sensitive)
         self.languages = set(data.keys())
         self._original = data
 

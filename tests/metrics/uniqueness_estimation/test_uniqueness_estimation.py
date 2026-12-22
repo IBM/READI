@@ -14,8 +14,7 @@ def _generate_random_sample(equivalence_classes: dict[int, int]) -> DataFrame:
 
     for eq_size, counter in equivalence_classes.items():
         for _ in range(counter):
-            for _ in range(eq_size):
-                data.append([index])
+            data.extend([index] for _ in range(eq_size))
             index += 1
 
     return DataFrame(data)

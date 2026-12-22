@@ -45,8 +45,7 @@ class NumericalHierarchy(GeneralizationHierarchy):
             generalized_range_max = (node_index + 1) * node_range_level + self.min
             if self.generalization_type == GeneralizationType.RANGE:
                 return str(round(generalized_range_min, 5)) + ":" + str(round(generalized_range_max, 5))
-            else:
-                return str(round((generalized_range_min + generalized_range_max) / 2, 5))
+            return str(round((generalized_range_min + generalized_range_max) / 2, 5))
         except KeyError as e:
             if random_on_fail:
                 raise Exception("Not implemented yet") from e
@@ -58,8 +57,7 @@ class NumericalHierarchy(GeneralizationHierarchy):
     def gcd(self, a: float, b: float) -> float:
         if b == 0:
             return abs(a)
-        else:
-            return self.gcd(b, a % b)
+        return self.gcd(b, a % b)
 
     def node_level(self, value: Any) -> int:
         if ":" not in value and self.series.contains(value):
