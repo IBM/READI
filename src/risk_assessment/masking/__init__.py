@@ -27,6 +27,7 @@ from typing import Any
 from pandas import DataFrame
 
 from risk_assessment.masking.actions import format_preserving_redact, no_action, tagging_factory
+from risk_assessment.reporting.audit import MaskingAuditTrail
 
 logger = logging.getLogger(__file__)
 
@@ -68,6 +69,7 @@ def cleanse_dataframe_field(
     nlp_report_file_pattern: str = r"mytext-{}.json",
     transformations: dict[str, Callable[[str, str], str]] = _default_transformation_policy(),
     default: Callable[[str, str], str] = tagging_factory(),
+    audit: MaskingAuditTrail | None = None,
 ) -> DataFrame:
     """Apply entity masking to a text column of a DataFrame using pre-generated NLP reports.
 
@@ -89,6 +91,9 @@ def cleanse_dataframe_field(
             Defaults to a built-in policy covering common entity types.
         default: Fallback transformation for entity types not in
             ``transformations``.  Defaults to :func:`~risk_assessment.masking.actions.tagging_factory`.
+        audit: Optional :class:`~risk_assessment.reporting.MaskingAuditTrail`;
+            when provided, every masking decision (row index, entity type,
+            original text, replacement) is recorded for compliance evidence.
 
     Returns:
         The modified DataFrame (also mutated in-place).
@@ -116,6 +121,14 @@ def cleanse_dataframe_field(
                 raise ValueError("Entity and text span strings do not match")
 
             transformed_text = (transformations.get(entity_type, default))(entity_type, entity_text)
+
+            if audit is not None:
+                audit.record(
+                    row_index=index,
+                    entity_type=entity_type,
+                    original_text=entity_text,
+                    replacement_text=transformed_text,
+                )
 
             text = text[0:begin] + transformed_text + text[end:]
 
