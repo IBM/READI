@@ -188,16 +188,18 @@ def test_all_city_names():
 
     assert len(identifier.data) == 930425, len(identifier.data)
 
-    examples = """wei le pu la te
-솔트레이크시티
-بيلايا
-lebocha
-эверсон
-maidiguri
-tchornomorske
-cuyutlán
-qigzhi
-鹅池镇""".split("\n")
+    examples = [
+        "wei le pu la te",
+        "솔트레이크시티",
+        "بيلايا",
+        "lebocha",
+        "эверсон",
+        "maidiguri",
+        "tchornomorske",
+        "cuyutlán",
+        "qigzhi",
+        "鹅池镇",
+    ]
 
     for example in examples:
         assert identifier.is_of_this_type(example), example

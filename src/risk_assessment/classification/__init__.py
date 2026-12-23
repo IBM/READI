@@ -276,8 +276,8 @@ class DatasetClassification:
         """
         counts: dict[str, int] = defaultdict(int)
 
-        for value in column_values:
-            value = str(value)
+        for raw_value in column_values:
+            value = str(raw_value)
             identified: bool = False
             for identifier in self.configuration.identifiers:
                 if identifier.is_of_this_type(value):

@@ -41,11 +41,7 @@ class FLAIREntityExtractor(EntityExtractor):
         self.nlp_model_name = nlp_model_name
 
     def split_text_into_sentences(self, text: str) -> list[str]:
-        if self.nlp_model_name == "spacy":
-            sentences = list(self.nlp_model(text).sents)
-        else:
-            sentences = [text]
-        return sentences
+        return list(self.nlp_model(text).sents) if self.nlp_model_name == "spacy" else [text]
 
     def extract(self, text: str) -> list[Entity]:
         assert Sentence is not None

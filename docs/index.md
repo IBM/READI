@@ -1,5 +1,9 @@
 # READI — Risk Evaluation and De-Identification
 
+<p align="center">
+  <img src="assets/readi-logo.svg" width="420" alt="READI — Risk Evaluation and De-Identification">
+</p>
+
 READI is a toolkit for data privacy risk assessment and de-identification in
 Python-based ML pipelines. It augments the
 [IBM Data Privacy Toolkit](https://github.com/IBM/data-privacy-toolkit) with

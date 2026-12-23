@@ -5,6 +5,7 @@ numbers with support for both English and Japanese text prefixes.
 """
 
 import re
+from typing import ClassVar
 
 from risk_assessment.classification.identifiers import RegexIdentifierWithSpan
 
@@ -26,7 +27,7 @@ class JapanDrivingLicense(RegexIdentifierWithSpan):
         True
     """
 
-    _prefixes = [
+    _prefixes: ClassVar[list[str]] = [
         r"Japan dl#",
         r"Japan dls#",
         r"Japan driver license",

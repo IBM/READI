@@ -8,7 +8,7 @@ with AM/PM notation.
 import re
 from collections.abc import Callable, Iterable
 from datetime import datetime
-from typing import Any
+from typing import Any, ClassVar
 
 import re2
 
@@ -76,7 +76,7 @@ class DateTime(Identifier):
         True
     """
 
-    patterns: dict[str, re.Pattern[str]] = {
+    patterns: ClassVar[dict[str, re.Pattern[str]]] = {
         r"%d %b %Y %H:%M:%S %z": re.compile(
             r"^\d{1,2} \w{3} \d{4} \d{1,2}:\d{1,2}:\d{1,2} [+-]?\d{2}\d{2}(?:\d{2}(?:\.\d{6})?)?$", re.I | re.U
         ),
@@ -157,7 +157,7 @@ class DateTime(Identifier):
         r"%y年%m・%d": re.compile(r"^\d{2}年\d{1,2}・\d{1,2}$", re.I | re.U),
         r"%y年%m": re.compile(r"^\d{2}年\d{1,2}$", re.I | re.U),
     }
-    ampm_patterns: dict[str, re.Pattern[str]] = {
+    ampm_patterns: ClassVar[dict[str, re.Pattern[str]]] = {
         r"%B %d, %Y %I:%M %p": re.compile(r"^\w{4,} \d{1,2}, \d{4} \d{1,2}:\d{1,2} [AP]M$", re.I | re.U),
         r"%a %b %d, %Y %I:%M %p": re.compile(r"^\w{3} \w{3} \d{1,2}, \d{4} \d{1,2}:\d{1,2} [AP]M$", re.I | re.U),
         r"%d/%m/%Y %I:%M %p": re.compile(r"^\d{1,2}/\d{1,2}/\d{4} \d{1,2}:\d{1,2} [AP]M$", re.I | re.U),
@@ -179,13 +179,13 @@ class DateTime(Identifier):
             r"^\d{4}/\d{1,2}/\d{1,2} \d{1,2}:\d{1,2}:\d{1,2} [AP]M GMT[+-]\d{1,2}$", re.I | re.U
         ),
     }
-    patterns_with_processing: dict[str, tuple[re.Pattern[str], Callable[[re.Match[str]], str]]] = {
+    patterns_with_processing: ClassVar[dict[str, tuple[re.Pattern[str], Callable[[re.Match[str]], str]]]] = {
         r"%Y/%m/%d %I:%M:%S %p %Z": (
             re.compile(r"^(\d{4}/\d{1,2}/\d{1,2} \d{1,2}:\d{1,2}:\d{1,2} [AP]M (?:\w{3}))[\+-]\d+$", re.I | re.U),
             lambda m: m.group(1),
         ),
     }
-    unique_patterns: set[str] = {
+    unique_patterns: ClassVar[set[str]] = {
         r"^\d{1,2} \w{3} \d{4} \d{1,2}:\d{1,2}:\d{1,2} [+-]?\d{2}\d{2}(?:\d{2}(?:\.\d{6})?)?$",
         r"^\d{4}\d{2}\d{2}\d{2}\d{2}$",
         r"^\d{4}\.\d{2}\.\d{2}$",
@@ -266,7 +266,7 @@ class DateTime(Identifier):
     options.case_sensitive = False
     combined_pattern = re2.compile(_compute_unique_patterns(patterns, ampm_patterns, patterns_with_processing), options)
 
-    formats: set[str] = {
+    formats: ClassVar[set[str]] = {
         r"%d %b %Y %H:%M:%S %z",
         r"%Y%m%d%H%M",
         r"%Y.%m.%d",
@@ -403,9 +403,8 @@ def _match_patterns_with_code(
     for format, (pattern, code) in patterns:
         matcher = pattern.match(text)
 
-        if matcher:
-            if _match_format(format, code(matcher)):
-                return True
+        if matcher and _match_format(format, code(matcher)):
+            return True
     return False
 
 

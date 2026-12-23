@@ -115,9 +115,7 @@ def cleanse_dataframe_field(
             if entity_text != annotation_text:
                 raise ValueError("Entity and text span strings do not match")
 
-            transformed_text = (transformations[entity_type] if entity_type in transformations else default)(
-                entity_type, entity_text
-            )
+            transformed_text = (transformations.get(entity_type, default))(entity_type, entity_text)
 
             text = text[0:begin] + transformed_text + text[end:]
 

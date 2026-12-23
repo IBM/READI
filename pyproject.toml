@@ -72,6 +72,13 @@ dev = [
   "mkdocs-material>=9.8.3",
   "mkdocstrings[python]>=1.0.8",
 ]
+dp = [
+    "diffprivlib>=0.6.6",
+    # diffprivlib 0.6.6 imports private symbols removed in scikit-learn 1.9
+    # (sklearn.tree._tree.DOUBLE); 1.5.2 is the oldest numpy-2-compatible
+    # version verified to work with it.
+    "scikit-learn>=1.5.2,<1.9",
+]
 
 [project.urls]
 Repository = "https://github.com/IBM/READI.git"
@@ -137,6 +144,15 @@ select = [
     "PTH",  # flake8-use-pathlib
     "PERF", # perflint
     "RUF",  # ruff-specific rules (incl. RUF100 unused-noqa auditing)
+    "SIM",  # flake8-simplify
+    "ERA",  # eradicate (commented-out code)
+    # Curated pylint subset: high-signal rules only.
+    "PLR1730", # if-stmt-min-max
+    "PLR1714", # repeated-equality-comparison
+    "PLC1802", # len-test
+    "PLC0206", # dict-index-missing-items
+    "PLW2901", # redefined-loop-name
+    "PLR5501", # collapsible-else-if
 ]
 ignore = [
     "E501",   # line too long, handled by formatter
@@ -146,7 +162,6 @@ ignore = [
     "RUF001", # ambiguous unicode in strings: the codebase intentionally handles multilingual (e.g. Japanese) data
     "RUF002", # ambiguous unicode in docstrings, see RUF001
     "RUF003", # ambiguous unicode in comments, see RUF001
-    "RUF012", # mutable class defaults (34 findings) - deferred to a dedicated pass
 ]
 
 [tool.ruff.lint.per-file-ignores]

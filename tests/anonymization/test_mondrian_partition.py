@@ -39,7 +39,7 @@ def test_mondrian_partition_numerical():
     splits = partition.split(0)
 
     assert splits
-    assert 2 == len(splits)
+    assert len(splits) == 2
 
 
 def test_mondrian_partition_categorical_hierarchy_based():
@@ -88,7 +88,7 @@ def test_mondrian_partition_categorical_hierarchy_based():
     splits = partition.split(0)
 
     assert splits
-    assert 3 == len(splits)
+    assert len(splits) == 3
 
 
 def test_mondrian_partition_categorical_order_based():
@@ -137,4 +137,4 @@ def test_mondrian_partition_categorical_order_based():
     splits = partition.split(0)
 
     assert splits
-    assert 2 == len(splits)
+    assert len(splits) == 2

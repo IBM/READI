@@ -1,8 +1,10 @@
+from typing import ClassVar
+
 from risk_assessment.classification.identifiers import Identifier
 
 
 class AustralianMedicareNumber(Identifier):
-    checksum_weights = [1, 3, 7, 9, 1, 3, 7, 9]
+    checksum_weights: ClassVar[list[int]] = [1, 3, 7, 9, 1, 3, 7, 9]
 
     def is_of_this_type(self, text: str) -> bool:
         text = text.strip()
@@ -19,7 +21,4 @@ class AustralianMedicareNumber(Identifier):
             checksum += int(item) * weight
 
         check_digit = checksum % 10
-        if check_digit != int(text[8]):
-            return False
-
-        return True
+        return check_digit == int(text[8])

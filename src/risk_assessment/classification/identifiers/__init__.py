@@ -184,10 +184,7 @@ class DictionaryIdentifier(Identifier):
         """
         if not self.case_sensitive:
             text = text.casefold()
-        if text in self.data:
-            return True
-
-        return False
+        return text in self.data
 
 
 @dataclass
@@ -228,11 +225,7 @@ class RegexIdentifier(Identifier):
         Returns:
             True if text matches at least one pattern, False otherwise.
         """
-        for pattern in self.patterns:
-            if pattern.match(text):
-                return True
-
-        return False
+        return any(pattern.match(text) for pattern in self.patterns)
 
 
 @dataclass
@@ -301,12 +294,11 @@ class RegexIdentifierWithSpan(RegexIdentifier):
         for pattern in self.patterns:
             matcher = pattern.match(text)
 
-            if matcher is not None:
-                if len(matcher.groups()) == 1:
-                    g = matcher.group(1)
-                    begin = text.index(g)
-                    end = begin + len(g)
-                    return (True, (begin, end))
+            if matcher is not None and len(matcher.groups()) == 1:
+                g = matcher.group(1)
+                begin = text.index(g)
+                end = begin + len(g)
+                return (True, (begin, end))
         return (False, None)
 
     def is_need_span(self) -> bool:

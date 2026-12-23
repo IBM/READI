@@ -25,7 +25,7 @@ def _is_valid(text: str) -> bool:
 
     sum_of_weights = sum(d * w for (d, w) in zip(digits, weights, strict=False))
 
-    return 0 == sum_of_weights % 89
+    return sum_of_weights % 89 == 0
 
 
 class AustralianBusinessNumber(Identifier):

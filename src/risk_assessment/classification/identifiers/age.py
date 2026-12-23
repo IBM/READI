@@ -6,6 +6,7 @@ age expressions with units (years, months, weeks), and age-related phrases.
 
 from contextlib import suppress
 from re import I, Pattern, U, compile
+from typing import ClassVar
 
 from word2number.w2n import word_to_num
 
@@ -80,14 +81,14 @@ class AgeImproved(Identifier):
 
     SUFFIXES = r"(?:man|woman|male|female|daughter|son|niece|nephew|lady|gentleman)"
 
-    age_pattern_with_gender: list[Pattern[str]] = [
+    age_pattern_with_gender: ClassVar[list[Pattern[str]]] = [
         compile(r"^([0-9]+)\s*yrs\.?\s+" + SUFFIXES, I | U),
         compile(r"^([0-9]+)\s*years\.?\s+" + SUFFIXES, I | U),
         compile(r"^([0-9]+)\s*y/o\.?\s+" + SUFFIXES, I | U),
         compile(r"^([0-9]+)\s*yo\.?\s+" + SUFFIXES, I | U),
     ]
 
-    age_pattern: list[Pattern[str]] = [
+    age_pattern: ClassVar[list[Pattern[str]]] = [
         compile(r"^([0-9]+)\s+year old$", I | U),
         compile(r"^([0-9]+)-year old$", I | U),
         compile(r"^([0-9]+)-year-old$", I | U),

@@ -95,7 +95,7 @@ def test_shinglet_generator_with_examples():
 
     assert len(generated) == len(expected)
 
-    assert 0 == len(set(generated) - set(expected))
+    assert len(set(generated) - set(expected)) == 0
 
     for e, g in zip(expected, generated):
         assert e == g
@@ -133,7 +133,7 @@ def test_from_secBU():
         identifiers=[
             IP(),
             RegexIdentifier("TICKET_ID", [re.compile(r"SOCP\d+")]),
-            RegexIdentifier("USERNAME", [re.compile(r"user ([:alnum:]{3,})")]),
+            RegexIdentifier("USERNAME", [re.compile(r"user ([A-Za-z0-9]{3,})")]),
             Phone(),
         ],
         tokenizer=WordPunctTokenizer(),

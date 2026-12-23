@@ -41,4 +41,4 @@ def test_from_datasets():
             else:
                 missed.append(vin)
 
-    assert len(detected)
+    assert detected

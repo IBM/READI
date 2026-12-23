@@ -269,7 +269,7 @@ def test_tag_upward_does_not_retag_already_tagged_nodes():
 
 
 # ---------------------------------------------------------------------------
-# FlashLattice.explore()
+# FlashLattice.explore() tests
 # ---------------------------------------------------------------------------
 
 

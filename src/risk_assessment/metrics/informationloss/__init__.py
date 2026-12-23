@@ -203,10 +203,7 @@ def _report_for_column_without_transformation_level(
 
     weight = column_information.weight
     precision = 0.0
-    cells = 0
-
     for value in anonymized.values:
-        cells += 1
         precision += weight * _get_loss_categorical(value, column_information)
 
     suppressed_rows = len(original) - len(anonymized)
@@ -362,9 +359,10 @@ def _generate_column_name_mapping(column_names: Index) -> dict[Any, str]:
     }
 
     for original, mapped in base_attempt.items():
-        while mapped in column_names:
-            mapped = md5(mapped.encode()).hexdigest()  # noqa: S324
-            base_attempt[original] = mapped
+        current = mapped
+        while current in column_names:
+            current = md5(current.encode()).hexdigest()  # noqa: S324
+        base_attempt[original] = current
 
     return base_attempt
 

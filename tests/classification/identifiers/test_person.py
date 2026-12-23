@@ -52,16 +52,7 @@ def test_names_japanese():
         male="data/ja/male_firstname.csv",
     )
 
-    examples = """優菜
-真緒
-Manami
-匠
-ゆうこ
-ゆうこ
-たつや
-Kaori
-明子
-Mika""".split()
+    examples = ["優菜", "真緒", "Manami", "匠", "ゆうこ", "ゆうこ", "たつや", "Kaori", "明子", "Mika"]
 
     for example in examples:
         assert identifier.is_of_this_type(example), example
@@ -72,16 +63,7 @@ def test_japanese_surname():
         data_file="data/ja/surnames.csv",
     )
 
-    examples = """たかぎ
-まつもと
-Murata
-おかもと
-ふじい
-三浦
-川島
-まつだ
-Watanabe
-Ōnishi""".split()
+    examples = ["たかぎ", "まつもと", "Murata", "おかもと", "ふじい", "三浦", "川島", "まつだ", "Watanabe", "Ōnishi"]
 
     for example in examples:
         assert identifier.is_of_this_type(example), example

@@ -79,24 +79,13 @@ def _generalized_dataset(
             if c_i.column_type == ColumnType.QUASI
         ]
     ):
-        if column.column_class == ColumnClass.CATEGORICAL or column.column_class == ColumnClass.NUMERIC:
+        if column.column_class in (ColumnClass.CATEGORICAL, ColumnClass.NUMERIC):
             hierarchy = column.hierarchy
 
             if hierarchy is None:
                 raise ValueError(f"Hierarchy for column {column_name!s} is not defined")
 
             dataset[column_name] = dataset[column_name].transform(
-                # lambda value: hierarchy.encode(value, generalization_levels[index])
-                hierarchy_encoder_generator(hierarchy, generalization_levels[index])
-            )
-        elif column.column_class == ColumnClass.NUMERIC:
-            hierarchy = column.hierarchy
-
-            if hierarchy is None:
-                raise ValueError(f"Hierarchy for column {column_name!s} is not defined")
-
-            dataset[column_name] = dataset[column_name].transform(
-                # lambda value: hierarchy.encode(value, generalization_levels[index])
                 hierarchy_encoder_generator(hierarchy, generalization_levels[index])
             )
         else:
@@ -142,10 +131,7 @@ class AnonymityChecker:
         return 100.0 * suppressed_rows / len(self.dataset)
 
     def _check_constraints(self, dataset: DataFrame) -> bool:
-        for constraint in self.privacy_constraint:
-            if not constraint.check(dataset, self.column_information):
-                return False
-        return True
+        return all(constraint.check(dataset, self.column_information) for constraint in self.privacy_constraint)
 
 
 @dataclass
@@ -177,11 +163,7 @@ class LatticeNode:
         if self == other:
             return False
 
-        for i in range(len(self.values)):
-            if self.values[i] < other.values[i]:
-                return False
-
-        return True
+        return all(self.values[i] >= other.values[i] for i in range(len(self.values)))
 
     def __str__(self) -> str:
         return ":".join([str(value) for value in self.values])
@@ -264,8 +246,7 @@ class Lattice:
             node = LatticeNode(values)
             level = node.sum()
 
-            if level >= self._lattice_max_level:
-                self._lattice_max_level = level
+            self._lattice_max_level = max(level, self._lattice_max_level)
 
             if level not in self._lattice:
                 self._lattice[level] = set()
@@ -440,7 +421,7 @@ class OLA(AnonymizationAlgorithm):
                 f"Dataset and column information are inconsisten in shape {len(dataset)} vs {len(column_information)}"
             )
 
-        if None is dataset or 0 == len(dataset):
+        if None is dataset or len(dataset) == 0:
             return (dataset, AnonymizationReport(False))
 
         if len([c_i for c_i in column_information if c_i.column_type == ColumnType.QUASI]) == 0:
@@ -454,7 +435,7 @@ class OLA(AnonymizationAlgorithm):
 
         k_minimal_nodes = lattice.k_minimal_nodes()
 
-        if 0 != len(k_minimal_nodes):
+        if len(k_minimal_nodes) != 0:
             best_node: LatticeNode = self._select_minimal_loss_on_level(k_minimal_nodes)
 
             if best_node.is_anonymous:
@@ -485,10 +466,9 @@ class OLA(AnonymizationAlgorithm):
         best_information_loss = math.inf
 
         for node in nodes:
-            if node is not None and node.information_loss is not None:
-                if best_information_loss > node.information_loss:
-                    best_information_loss = node.information_loss
-                    best_node = node
+            if node is not None and node.information_loss is not None and best_information_loss > node.information_loss:
+                best_information_loss = node.information_loss
+                best_node = node
 
         if best_node is not None:
             return best_node

@@ -38,18 +38,18 @@ def test_lattice_construction():
 
     lattice = Lattice(checker, column_information, 1.0)
 
-    assert 7 == lattice.get_lattice_max_level()
+    assert lattice.get_lattice_max_level() == 7
 
     lattice_map: dict[int, set[LatticeNode]] = lattice.get_lattice()
 
-    assert 1 == len(lattice_map[0])
-    assert 3 == len(lattice_map[1])
-    assert 5 == len(lattice_map[2])
-    assert 6 == len(lattice_map[3])
-    assert 6 == len(lattice_map[4])
-    assert 5 == len(lattice_map[5])
-    assert 3 == len(lattice_map[6])
-    assert 1 == len(lattice_map[7])
+    assert len(lattice_map[0]) == 1
+    assert len(lattice_map[1]) == 3
+    assert len(lattice_map[2]) == 5
+    assert len(lattice_map[3]) == 6
+    assert len(lattice_map[4]) == 6
+    assert len(lattice_map[5]) == 5
+    assert len(lattice_map[6]) == 3
+    assert len(lattice_map[7]) == 1
 
     height = lattice.get_lattice_max_level() + 1
 
@@ -118,7 +118,7 @@ def test_successor():
 
     successors = lattice.successors(node, True)
 
-    assert 2 == len(list(successors))
+    assert len(list(successors)) == 2
 
     for node in expected_successors:
         assert node in successors
