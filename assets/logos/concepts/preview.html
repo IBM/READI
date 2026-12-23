@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READI — logo concepts</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 0; padding: 40px;
+    background: #F4F4F4; color: #161616;
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p.lead { color: #525252; max-width: 68ch; font-size: 14px; line-height: 1.5; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; max-width: 1100px; }
+  .card { background: #FFFFFF; border: 1px solid #E0E0E0; border-radius: 12px; padding: 28px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card p { font-size: 13px; color: #525252; margin: 0 0 20px; line-height: 1.5; }
+  .logo { display: block; margin: 8px auto 20px; }
+  .scale { display: flex; align-items: center; gap: 16px; border-top: 1px dashed #E0E0E0; padding-top: 14px; font-size: 11px; color: #525252; }
+  .scale img { display: block; }
+  code { background: #E8E8E8; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #161616; color: #F4F4F4; }
+    .card { background: #222222; border-color: #393939; }
+    .card p, .scale { color: #A8A8A8; }
+    .scale { border-top-color: #393939; }
+    code { background: #393939; }
+  }
+</style>
+</head>
+<body>
+<h1>READI — logo concepts</h1>
+<p class="lead">
+  Four exploratory directions. The marks are hand-drawn vector geometry (no font dependency in
+  concepts 1–3 letterforms), built on the IBM Carbon palette (Blue 60 <code>#0F62FE</code>, Teal 50
+  <code>#007D79</code>, Gray 100 <code>#161616</code>), and each file carries a dark-mode variant via
+  <code>prefers-color-scheme</code> — switch your OS theme to compare.
+</p>
+<p class="lead">
+  <strong>Decision:</strong> concept 4 became the main logo (<code>../readi-logo.svg</code>) and the
+  shield of concept 2 became the favicon (<code>../favicon.svg</code>). This page is kept as the
+  design archive.
+</p>
+
+<div class="grid">
+
+  <div class="card">
+    <h2>1 · Redaction wordmark</h2>
+    <p>
+      The middle arm of the <strong>E</strong> is a redaction pill — de-identification hidden inside
+      the name itself. Purest typographic direction; drops into README headers, PyPI sidebars and
+      slide decks without an icon.
+    </p>
+    <img class="logo" src="concept-1-redaction-wordmark.svg" width="340" alt="Concept 1: redaction wordmark">
+    <div class="scale">
+      <img src="concept-1-redaction-wordmark.svg" width="160" alt="">
+      <span>160 px — inline size</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Shield &amp; redacted document</h2>
+    <p>
+      A document under a shield, with one line actively redacted — detection and mitigation in a
+      single glance. Square format doubles as the app icon and favicon.
+    </p>
+    <img class="logo" src="concept-2-shield-document.svg" width="180" alt="Concept 2: shield and redacted document">
+    <div class="scale">
+      <img src="concept-2-shield-document.svg" width="32" alt="">
+      <span>32 px — favicon</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Lattice cell + radar</h2>
+    <p>
+      A honeycomb cell (the lattice-based anonymization at READI's core) swept by a radar with one
+      detection blip — risk evaluation made visible. The most technical, academic direction.
+    </p>
+    <img class="logo" src="concept-3-hex-radar.svg" width="180" alt="Concept 3: hexagon with radar sweep">
+    <div class="scale">
+      <img src="concept-3-hex-radar.svg" width="32" alt="">
+      <span>32 px — favicon</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4 · The protected I</h2>
+    <p>
+      The final <strong>I</strong> is a person, cradled by a protective arc — the individual the
+      engine exists to protect. Warmest and most human of the set; strong for outreach and
+      community pages.
+    </p>
+    <img class="logo" src="concept-4-protected-i.svg" width="340" alt="Concept 4: the protected I">
+    <div class="scale">
+      <img src="concept-4-protected-i.svg" width="160" alt="">
+      <span>160 px — inline size</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

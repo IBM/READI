@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="READI hexagon with radar sweep and detection blip">
+  <title>READI — lattice cell with radar</title>
+  <style>
+    .hex { fill: #F2FBFA; stroke: #007D79; }
+    .radar { stroke: #007D79; }
+    .dot { fill: #007D79; }
+    .alert { fill: #0F62FE; }
+    .ring { stroke: #0F62FE; }
+    .name { fill: #161616; }
+    @media (prefers-color-scheme: dark) {
+      .hex { fill: #0C2B29; stroke: #3DDBD9; }
+      .radar { stroke: #3DDBD9; }
+      .dot { fill: #3DDBD9; }
+      .alert { fill: #4589FF; }
+      .ring { stroke: #4589FF; }
+      .name { fill: #F4F4F4; }
+    }
+  </style>
+  <path class="hex" d="M120 32 L187.5 71 V149 L120 188 L52.5 149 V71 Z" stroke-width="8" stroke-linejoin="round"/>
+  <circle class="radar" cx="120" cy="110" r="26" fill="none" stroke-width="6"/>
+  <path class="radar" d="M104.3 66.8 A46 46 0 0 1 152.5 77.5" fill="none" stroke-width="6" stroke-linecap="round"/>
+  <line x1="120" y1="110" x2="152.5" y2="77.5" stroke-width="5" stroke-linecap="round" class="radar"/>
+  <circle class="dot" cx="120" cy="110" r="8"/>
+  <circle class="ring" cx="152.5" cy="77.5" r="16" fill="none" stroke-width="3" stroke-dasharray="4 5"/>
+  <circle class="alert" cx="152.5" cy="77.5" r="9"/>
+  <text class="name" x="120" y="230" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="3" textLength="145" lengthAdjust="spacingAndGlyphs">READI</text>
+</svg>

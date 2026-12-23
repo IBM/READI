@@ -1,12 +1,19 @@
-# 🔒 READI - Risk Evaluation and De-Identification
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logos/readi-logo-dark.png">
+    <img src="assets/logos/readi-logo-light.png" width="420" alt="READI — Risk Evaluation and De-Identification">
+  </picture>
+</p>
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Python](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13%20|%203.14-blue.svg)](https://www.python.org/downloads/)
-[![CI](https://github.com/IBM/READI/actions/workflows/ci.yml/badge.svg)](https://github.com/IBM/READI/actions/workflows/ci.yml)
-[![Publish to PyPI](https://github.com/IBM/READI/actions/workflows/publish.yml/badge.svg)](https://github.com/IBM/READI/actions/workflows/publish.yml)
-[![PyPI](https://img.shields.io/pypi/v/READI.svg)](https://pypi.org/project/readi-privacy/)
-[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+<p align="center">
+  <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13%20|%203.14-blue.svg" alt="Python"></a>
+  <a href="https://github.com/IBM/READI/actions/workflows/ci.yml"><img src="https://github.com/IBM/READI/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/IBM/READI/actions/workflows/publish.yml"><img src="https://github.com/IBM/READI/actions/workflows/publish.yml/badge.svg" alt="Publish to PyPI"></a>
+  <a href="https://pypi.org/project/readi-privacy/"><img src="https://img.shields.io/pypi/v/READI.svg" alt="PyPI"></a>
+  <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="uv"></a>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
+</p>
 
 > **The privacy engine for AI data pipelines** — detect, mitigate, and assess privacy risk in Python, from free text to tabular data.
 

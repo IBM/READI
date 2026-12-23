@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 116" role="img" aria-label="READI wordmark, the E's middle arm is a redaction pill">
+  <title>READI — redaction wordmark</title>
+  <style>
+    .ink { stroke: #161616; }
+    .pill { fill: #0F62FE; }
+    .tagline { fill: #525252; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #E8E8E8; }
+      .pill { fill: #4589FF; }
+      .tagline { fill: #8D8D8D; }
+    }
+  </style>
+  <g class="ink" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- R -->
+    <path d="M58 16 H24 V72"/>
+    <path d="M58 16 V44 H30"/>
+    <path d="M48 44 L64 72"/>
+    <!-- E : middle arm replaced by the redaction pill -->
+    <path d="M118 16 H78 V72 H118"/>
+    <!-- A -->
+    <path d="M132 72 L152 16 L172 72"/>
+    <path d="M141 52 H163"/>
+    <!-- D -->
+    <path d="M186 16 H204 L226 34 V54 L204 72 H186 Z"/>
+    <!-- I -->
+    <path d="M245 16 V72"/>
+  </g>
+  <rect class="pill" x="74" y="38" width="46" height="12" rx="6"/>
+  <text class="tagline" x="24" y="100" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.5" textLength="248" lengthAdjust="spacingAndGlyphs">RISK EVALUATION · DE-IDENTIFICATION</text>
+</svg>

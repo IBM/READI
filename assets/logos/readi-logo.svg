@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 116" role="img" aria-label="READI — Risk Evaluation and De-Identification">
+  <title>READI — Risk Evaluation and De-Identification</title>
+  <style>
+    .word { fill: #161616; }
+    .person { fill: #0F62FE; }
+    .arc { stroke: #007D79; }
+    .tagline { fill: #525252; }
+    @media (prefers-color-scheme: dark) {
+      .word { fill: #F4F4F4; }
+      .person { fill: #4589FF; }
+      .arc { stroke: #3DDBD9; }
+      .tagline { fill: #8D8D8D; }
+    }
+  </style>
+  <text class="word" x="24" y="76" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="66" font-weight="800" textLength="195" lengthAdjust="spacingAndGlyphs">READ</text>
+  <circle class="person" cx="254" cy="28" r="10"/>
+  <rect class="person" x="242" y="46" width="24" height="30" rx="12"/>
+  <path class="arc" d="M239 76 A30 30 0 0 1 239 24" fill="none" stroke-width="8" stroke-linecap="round"/>
+  <text class="tagline" x="24" y="100" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.5" textLength="248" lengthAdjust="spacingAndGlyphs">RISK EVALUATION · DE-IDENTIFICATION</text>
+</svg>
