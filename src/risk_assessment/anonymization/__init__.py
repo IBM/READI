@@ -4,7 +4,9 @@ This module provides the foundational abstractions for dataset anonymization,
 including the abstract base classes for anonymization algorithms and privacy
 constraints, as well as concrete implementations of the most common privacy
 models: k-Anonymity, l-Diversity (Distinct and Entropy variants), and
-t-Closeness.
+t-Closeness. For aggregate queries over data you cannot publish, see
+:class:`DPStatistics <risk_assessment.anonymization.dp.DPStatistics>`
+(differential privacy, optional ``dp`` extra).
 
 Typical usage::
 
@@ -25,6 +27,7 @@ from typing import Any
 import pandas as pd
 from pandas import DataFrame, Series
 
+from risk_assessment.anonymization.dp import DPStatistics
 from risk_assessment.metrics.informationloss import ColumnClass, ColumnInformation, ColumnType
 from risk_assessment.utility import calculate_entropy, extract_histograms
 
