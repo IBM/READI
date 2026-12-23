@@ -3238,6 +3238,7 @@ name = "readi-privacy"
 source = { editable = "." }
 dependencies = [
     { name = "datasets" },
+    { name = "faker" },
     { name = "fastparquet" },
     { name = "google-re2" },
     { name = "mecab-python3" },
@@ -3293,6 +3294,7 @@ stanza = [
 requires-dist = [
     { name = "datasets", specifier = ">=5.2.0" },
     { name = "diffprivlib", marker = "extra == 'dp'", specifier = ">=0.6.6" },
+    { name = "faker", specifier = ">=40.39.0" },
     { name = "faker", marker = "extra == 'dev'" },
     { name = "fastapi", marker = "extra == 'rest'", specifier = ">=0.168.4" },
     { name = "fastparquet", specifier = ">=2026.11.0" },

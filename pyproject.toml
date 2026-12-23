@@ -28,6 +28,7 @@ classifiers = [
 ]
 dependencies = [
     "datasets>=5.2.0",
+    "faker>=40.39.0",
     "fastparquet>=2026.11.0",
     "google-re2>=1.1.20261208",
     "mecab-python3>=1.0.12",
