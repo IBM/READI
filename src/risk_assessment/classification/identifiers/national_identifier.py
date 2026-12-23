@@ -111,12 +111,12 @@ class TINGermany(Identifier):
 
     Example:
         >>> identifier = TINGermany()
-        >>> identifier.is_of_this_type("12 345 678 901")
+        >>> identifier.is_of_this_type("12 235 678 905")
         True
     """
 
     pattern = re.compile(
-        r"^(([1-9]\d{11})|([1-9]\d \d{3} \d{3} \d{3})|([1-9][0-9])([,])(d{3})([,])(\d{3})([,])(\d{3})|([1-9][0-9])([.])(d{3})([.])(\d{3})([.])(\d{3})|([1-9][0-9])([\/])(d{3})([\/])(\d{3})([\/])(\d{3})|([1-9]\d{10}))$"
+        r"^(([1-9]\d{10})|([1-9]\d \d{3} \d{3} \d{3})|([1-9]\d,\d{3},\d{3},\d{3})|([1-9]\d[.]\d{3}[.]\d{3}[.]\d{3})|([1-9]\d/\d{3}/\d{3}/\d{3}))$"
     )
 
     def check_last_digit(self, first_ten_digits: list[str], check_digit: str) -> bool:
