@@ -6,6 +6,7 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  favicon: assets/favicon.svg
   features:
     - navigation.sections
     - navigation.top
