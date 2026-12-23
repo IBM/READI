@@ -565,8 +565,10 @@ from .national_identifier import MexicoCURP  # noqa
 from .national_identifier import MyNumberJapan  # noqa
 from .national_identifier import NationalIdentity  # noqa
 from .national_identifier import NIESpain  # noqa
+from .national_identifier import NIFPortugal  # noqa
 from .national_identifier import NIFSpain  # noqa
 from .national_identifier import NIRFrance  # noqa
+from .national_identifier import NISSPortugal  # noqa
 from .national_identifier import NUSSSpain  # noqa
 from .national_identifier import PESELPoland  # noqa
 from .national_identifier import PRChinaID  # noqa

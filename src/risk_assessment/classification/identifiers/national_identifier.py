@@ -728,6 +728,58 @@ class NIFSpain(Identifier):
         return sum(int(d) for d in f"{x * 2}")
 
 
+class NIFPortugal(Identifier):
+    """Identifier for Portuguese NIF (Número de Identificação Fiscal).
+
+    The 9-digit personal tax number, also used as the VAT number for
+    Portuguese companies. Validates the mod-11 check digit.
+
+    Example:
+        >>> identifier = NIFPortugal()
+        >>> identifier.is_of_this_type("123456789")
+        True
+        >>> identifier.is_of_this_type("123456780")
+        False
+    """
+
+    pattern = re.compile(r"^(\d{8}[ ][-][ ]\d)$|^(\d{8}[ ]\d)$|^(\d{8}[-]\d)$|^(\d{9})$")
+    weights: ClassVar[list[int]] = [9, 8, 7, 6, 5, 4, 3, 2]
+
+    def is_of_this_type(self, text: str) -> bool:
+        # https://pt.wikipedia.org/wiki/N%C3%BAmero_de_identifica%C3%A7%C3%A3o_fiscal
+        if not self.pattern.match(text):
+            return False
+        text_wo_punct = re.sub(r"[ -]", "", text)
+        total = sum(int(digit) * weight for digit, weight in zip(text_wo_punct[:8], self.weights, strict=True))
+        remainder = total % 11
+        check_digit = 0 if remainder < 2 else 11 - remainder
+        return check_digit == int(text_wo_punct[8])
+
+
+class NISSPortugal(Identifier):
+    """Identifier for Portuguese NISS (Número de Identificação da Segurança Social).
+
+    The 11-digit social security number; the first digit encodes the
+    registered person's sex (1 = male, 2 = female). Check-digit validation
+    is not yet implemented because the control algorithm is not published
+    in an independently verifiable form, so this identifier matches on
+    format only.
+
+    Example:
+        >>> identifier = NISSPortugal()
+        >>> identifier.is_of_this_type("11234567896")
+        True
+        >>> identifier.is_of_this_type("31234567896")
+        False
+    """
+
+    pattern = re.compile(r"^[12]\d{10}$")
+
+    def is_of_this_type(self, text: str) -> bool:
+        # https://www.seg-social.pt/
+        return bool(self.pattern.match(text))
+
+
 class TFNAustralia(Identifier):
     pattern = re.compile(r"^\d{9}$")
     weight_array: ClassVar[list[int]] = [1, 4, 3, 7, 5, 8, 6, 9, 10]
@@ -882,7 +934,8 @@ class NationalIdentity(Identifier):
     safe mode (only IDs with checksum validation) or include IDs without checksums.
 
     Supported countries include: Brazil, France, Germany, Italy, Japan, Canada,
-    Israel, Mexico, Spain, China, South Korea, Australia, UK, US, Poland, and more.
+    Israel, Mexico, Spain, Portugal, China, South Korea, Australia, UK, US,
+    Poland, and more.
 
     Attributes:
         safe: If True, only check IDs with checksum validation. Defaults to True.
@@ -914,6 +967,7 @@ class NationalIdentity(Identifier):
             MexicoCURP(),
             NUSSSpain(),
             NIFSpain(),
+            NIFPortugal(),
             PRChinaID(),
             RRNSouthKorea(),
             TFNAustralia(),
@@ -925,6 +979,7 @@ class NationalIdentity(Identifier):
         self.without_check: list[Identifier] = [
             AadhaarNumber(),
             ICDIndonesia(),
+            NISSPortugal(),
             RussianInternalPassport(),
             RussianInternationalPassport(),
         ]
