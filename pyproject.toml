@@ -81,6 +81,9 @@ dp = [
     "scikit-learn>=1.5.2,<1.9",
 ]
 
+[project.scripts]
+readi = "risk_assessment.cli.main:main"
+
 [project.urls]
 Repository = "https://github.com/IBM/READI.git"
 Issues = "https://github.com/IBM/READI/issues"
@@ -171,6 +174,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]  # unused imports in __init__.py
+"src/risk_assessment/cli/*.py" = ["T20"]  # a CLI prints to stdout by design
 "tests/**/*.py" = ["B", "F401", "F811", "S105", "S311", "T20"]  # unused imports, redefinitions, dummy secrets in fixtures, non-crypto randomness, debug prints
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
