@@ -180,12 +180,72 @@ class TINGermany(Identifier):
 
 
 class AadhaarNumber(Identifier):
+    """Identifier for Indian Aadhaar numbers.
+
+    Format: 12 digits, optionally in groups of four, that do not start with 0 or 1.
+    The last digit is a Verhoeff check digit.
+
+    Example:
+        >>> identifier = AadhaarNumber()
+        >>> identifier.is_of_this_type("2345 6789 0124")
+        True
+    """
+
     pattern = re.compile(r"^(([2-9]\d{3} \d{4} \d{4})|([2-9]\d{11}))$")
 
+    # Verhoeff tables: multiplication in the dihedral group D5, and the digit
+    # permutation applied at each position, which repeats every eight digits.
+    _multiplication: ClassVar[tuple[str, ...]] = (
+        "0123456789",
+        "1234067895",
+        "2340178956",
+        "3401289567",
+        "4012395678",
+        "5987604321",
+        "6598710432",
+        "7659821043",
+        "8765932104",
+        "9876543210",
+    )
+    _permutation: ClassVar[tuple[str, ...]] = (
+        "0123456789",
+        "1576283094",
+        "5803796142",
+        "8916043527",
+        "9453126870",
+        "4286573901",
+        "2793806415",
+        "7046913258",
+    )
+
+    def _verify(self, digits: str) -> bool:
+        """Verify the Verhoeff check digit.
+
+        Args:
+            digits: The 12 digits, check digit included.
+
+        Returns:
+            True if the check digit is valid, False otherwise.
+        """
+        check = 0
+        for i, digit in enumerate(reversed(digits)):
+            check = int(self._multiplication[check][int(self._permutation[i % 8][int(digit)])])
+        return check == 0
+
     def is_of_this_type(self, text: str) -> bool:
-        # https://en.wikipedia.org/wiki/Aadhaar
-        # TODO: add checksum validation
-        return bool(re.match(self.pattern, text))
+        """Check if text is a valid Aadhaar number.
+
+        References:
+            https://en.wikipedia.org/wiki/Aadhaar
+            https://en.wikipedia.org/wiki/Verhoeff_algorithm
+
+        Args:
+            text: The text to check.
+
+        Returns:
+            True if text is an Aadhaar number with a correct check digit, False otherwise.
+        """
+        return bool(re.match(self.pattern, text)) and self._verify(text.replace(" ", ""))
 
 
 class ICDIndonesia(Identifier):
