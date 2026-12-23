@@ -72,6 +72,13 @@ dev = [
   "mkdocs-material>=9.8.3",
   "mkdocstrings[python]>=1.0.8",
 ]
+dp = [
+    "diffprivlib>=0.6.6",
+    # diffprivlib 0.6.6 imports private symbols removed in scikit-learn 1.9
+    # (sklearn.tree._tree.DOUBLE); 1.5.2 is the oldest numpy-2-compatible
+    # version verified to work with it.
+    "scikit-learn>=1.5.2,<1.9",
+]
 
 [project.urls]
 Repository = "https://github.com/IBM/READI.git"

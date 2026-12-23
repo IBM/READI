@@ -69,6 +69,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | `stanza` | [Stanza](https://stanfordnlp.github.io/stanza/) NLP extractors. The Python package is Apache 2.0; Stanza can optionally connect to the [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/) Java server, which is GPL-licensed. READI does not use that server bridge, but be aware of the GPL implications if you enable it separately. |
 | `rest` | FastAPI server for the REST API below |
 | `presidio` | Microsoft Presidio analyzer integration |
+| `dp` | Differential-privacy statistics via diffprivlib (IBM Research) |
 | `dev` | Development tools (pytest, ruff, ty, …) |
 
 Combine freely: `pip install "readi-privacy[stanza,rest]"`.
