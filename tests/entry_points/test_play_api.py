@@ -90,9 +90,12 @@ class TestPlayStore:
         assert masked.status_code == 200
         assert masked.json()["masked_payload"] == "XXX"
 
-        assert client.delete(f"/plays/{play_id}").status_code == 200
-        assert client.get(f"/plays/{play_id}").status_code == 404
-        assert client.delete(f"/plays/{play_id}").status_code == 404
+        deleted = client.delete(f"/plays/{play_id}")
+        assert deleted.status_code == 200
+        missing = client.get(f"/plays/{play_id}")
+        assert missing.status_code == 404
+        deleted_again = client.delete(f"/plays/{play_id}")
+        assert deleted_again.status_code == 404
 
     def test_store_rejects_invalid_policy(self, client: TestClient) -> None:
         response = client.put("/plays/bad", json={"play": {"root": {"scene": "nope"}}})
