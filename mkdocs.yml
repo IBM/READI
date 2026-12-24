@@ -32,6 +32,8 @@ nav:
       - classification: api/classification.md
       - anonymization: api/anonymization.md
       - masking: api/masking.md
+      - masking.image: api/image.md
+      - masking.dicom: api/dicom.md
       - masking.partition: api/partition.md
       - masking.vault: api/vault.md
       - play: api/play.md

@@ -47,6 +47,10 @@ policy = {"Email": tagging_factory(), "CreditCardNumber": format_preserving_reda
 cleaned = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
 ```
 
+For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
+OCR-backed pixel redaction and PS3.15-style header scrubbing. See
+[Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
+
 For large corpora, `risk_assessment.masking.partition` provides a
 substrate-agnostic contract with ordering, per-partition error handling,
 report aggregation, and pickle-safe worker jobs. See
@@ -109,6 +113,8 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 |-------|-------------|
 | `rest` | FastAPI server for the REST API below |
 | `presidio` | Microsoft Presidio analyzer integration |
+| `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
+| `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
 | `dp` | Differential-privacy statistics via diffprivlib (IBM Research) |
 | `dev` | Development tools (pytest, ruff, ty, …) |
 
