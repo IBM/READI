@@ -15,6 +15,8 @@ unstructured documents.
 - **Advanced PII detection** across structured and unstructured data
 - **Anonymization** with k-Anonymity, l-Diversity and t-Closeness constraints
 - **Masking actions** for free text (redaction, tagging, hashing)
+- **Reversible pseudonymization** with an encrypted vault and audited,
+  authorized re-identification
 - **REST API** for remote processing (optional `rest` extra)
 - **Vulnerability discovery** (DUCC, brute-force quasi-identifier search)
 

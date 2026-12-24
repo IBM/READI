@@ -12,6 +12,8 @@ Available actions:
   symbol (default ``"XXX"``).
 - :func:`tagging_with_hash` — replaces with a hash-based label for
   deterministic but non-reversible pseudonymisation.
+- :func:`pseudonymize_factory` — replaces entities with stable pseudonyms
+  backed by an encrypted, reversible vault.
 - :func:`redact_size_preserving` — replaces every character with ``"X"``,
   preserving the original length.
 - :func:`format_preserving_redact` — replaces alphanumeric characters with
@@ -32,6 +34,8 @@ from typing import ClassVar
 
 from faker import Faker
 from pandas import Series
+
+from risk_assessment.masking.vault import VaultStore
 
 
 class MappingStorage(ABC):
@@ -94,6 +98,51 @@ def tagging_factory(storage: MappingStorage = InMemoryMappingStorage()) -> Calla
         return storage.get_or_create(entity_type, entity_text)
 
     return _tagging_operator
+
+
+class _PseudonymizeAction:
+    """Callable masking action with an explicit reversibility marker."""
+
+    __slots__ = ("_vault",)
+    __readi_reversible__: ClassVar[bool] = True
+
+    def __init__(self, vault: VaultStore) -> None:
+        self._vault = vault
+
+    def __call__(self, entity_type: str, entity_text: str) -> str:
+        return self._vault.get_or_create(entity_type, entity_text)
+
+
+def pseudonymize_factory(vault: VaultStore) -> Callable[[str, str], str]:
+    """Create a reversible pseudonymization action backed by ``vault``.
+
+    The same ``(entity_type, entity_text)`` pair always receives the same
+    pseudonym.  The mapping is persisted by the vault and is intended to be
+    resolved through the vault's authorized re-identification path.
+
+    Args:
+        vault: Storage used to persist pseudonym-to-original mappings.
+
+    Returns:
+        A ``(entity_type, entity_text) -> pseudonym`` callable suitable for a
+        :func:`~risk_assessment.masking.cleanse_dataframe_field` transformation
+        policy.
+
+    Example::
+
+        from risk_assessment.masking import EncryptedFileVault, pseudonymize_factory
+        from risk_assessment.masking.vault import EnvironmentKeyProvider
+
+        vault = EncryptedFileVault("/secure/path/pseudonyms.json", EnvironmentKeyProvider())
+        action = pseudonymize_factory(vault)
+        pseudonym = action("Email", "person@example.com")
+    """
+    return _PseudonymizeAction(vault)
+
+
+def is_reversible_action(action: Callable[[str, str], str]) -> bool:
+    """Return whether ``action`` produces reversible replacements."""
+    return getattr(action, "__readi_reversible__", False) is True
 
 
 def redact_factory(symbol: str = "X", size: int = 3) -> Callable[[str, str], str]:
