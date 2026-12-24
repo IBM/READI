@@ -12,10 +12,6 @@ Classes:
   Japanese and Latin end-of-sentence markers.
 - :class:`NLTKSentenceTokenizer` — NLTK Punkt-based tokenizer with optional
   sentence grouping to respect a maximum character budget per chunk.
-
-Note:
-    A Stanza-based tokenizer was considered but is not currently implemented.
-    The ``import stanza`` line is intentionally commented out as a placeholder.
 """
 
 import re

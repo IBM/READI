@@ -43,15 +43,15 @@ dependencies = [
     "spacy>=3.8.21",
     "SPARQLWrapper>=2.0.0",
     "tika>=3.4.0",
+    # HFEntityExtractor imports torch directly; do not rely on an optional
+    # backend to provide it transitively.
+    "torch>=2.14.0",
     "transformers>=5.27.1",
     "unidic-lite>=1.0.8",
     "urllib3>=2.8.1",
     "word2number>=1.1",
 ]
 [project.optional-dependencies]
-stanza = [
-  "stanza>=1.15.1",
-]
 rest = [
   "fastapi>=0.168.4",
 ]

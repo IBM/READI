@@ -25,7 +25,7 @@ READI is a pip-installable engine that slots into data and ML pipelines: find pe
 
 ### 1. Detect — find PII and PHI in text and tables
 
-40+ identifier types across six locales (US, UK, IT, GR, JP + international) — SSN, IBAN, ICD-9/10/11, DEA numbers, credit cards, VIN, SWIFT and more — combined with pluggable NER extractors (Hugging Face transformers, spaCy, Stanza, Microsoft Presidio) and relation-extraction filtering for messy clinical text.
+40+ identifier types across six locales (US, UK, IT, GR, JP + international) — SSN, IBAN, ICD-9/10/11, DEA numbers, credit cards, VIN, SWIFT and more — combined with pluggable NER extractors (Hugging Face transformers, spaCy, Microsoft Presidio) and relation-extraction filtering for messy clinical text.
 
 ```python
 from risk_assessment.readi.analyzer import READIAnalyzer
@@ -102,13 +102,12 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 
 | Optional extra | What it adds |
 |-------|-------------|
-| `stanza` | [Stanza](https://stanfordnlp.github.io/stanza/) NLP extractors. The Python package is Apache 2.0; Stanza can optionally connect to the [Stanford CoreNLP](https://stanfordnlp.github.io/CoreNLP/) Java server, which is GPL-licensed. READI does not use that server bridge, but be aware of the GPL implications if you enable it separately. |
 | `rest` | FastAPI server for the REST API below |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `dp` | Differential-privacy statistics via diffprivlib (IBM Research) |
 | `dev` | Development tools (pytest, ruff, ty, …) |
 
-Combine freely: `pip install "readi-privacy[stanza,rest]"`.
+Combine freely: `pip install "readi-privacy[presidio,rest]"`.
 
 ---
 
