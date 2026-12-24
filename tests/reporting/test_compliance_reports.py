@@ -14,6 +14,7 @@ from risk_assessment.reporting import (
     ComplianceReport,
     EntityFinding,
     MaskingAuditTrail,
+    MembershipInferenceReport,
     RiskReport,
     ScanReport,
 )
@@ -104,6 +105,30 @@ class TestRiskReport:
         d = report.to_dict()
         assert d["quasi_identifiers"] == []
         assert d["uniqueness"] is None
+        assert d["membership_inference"] is None
+
+    def test_membership_inference_section(self):
+        report = RiskReport()
+        report.add_membership_inference(
+            MembershipInferenceReport(
+                attack="loss-threshold",
+                member_count=10,
+                non_member_count=10,
+                threshold=0.5,
+                accuracy=0.8,
+                advantage=0.6,
+                auc=0.9,
+                true_positive_rate=0.9,
+                false_positive_rate=0.3,
+                member_loss_mean=0.1,
+                non_member_loss_mean=0.7,
+            )
+        )
+
+        d = report.to_dict()
+        assert d["membership_inference"]["attack"] == "loss-threshold"
+        assert d["membership_inference"]["advantage"] == 0.6
+        json.dumps(d)
 
     def test_from_dataframe_with_quasi_identifiers(self):
         df = pd.DataFrame(
