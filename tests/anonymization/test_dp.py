@@ -4,6 +4,9 @@ diffprivlib is an optional dependency (the ``dp`` extra); these tests are
 skipped when it is not installed.
 """
 
+from functools import partial
+from unittest.mock import patch
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,6 +14,7 @@ import pytest
 pytest.importorskip("diffprivlib", reason="dp extra not installed")
 
 from diffprivlib.accountant import BudgetAccountant, BudgetError
+from diffprivlib.mechanisms import Laplace
 
 from risk_assessment.anonymization.dp import DPStatistics
 
@@ -46,8 +50,10 @@ def test_count_is_close_to_truth(clinical):
 
 
 def test_small_epsilon_perturbs_the_count(clinical):
-    np.random.seed(7)
-    assert DPStatistics(epsilon=0.01).count(clinical) != len(clinical)
+    # diffprivlib seeds its own RNG from the OS, so numpy's seed cannot make
+    # this deterministic; inject a seeded random_state into the mechanism.
+    with patch("risk_assessment.anonymization.dp.Laplace", partial(Laplace, random_state=7)):
+        assert DPStatistics(epsilon=0.01).count(clinical) != len(clinical)
 
 
 def test_histogram_counts_are_close(clinical):
