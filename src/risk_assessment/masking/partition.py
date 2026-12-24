@@ -220,7 +220,7 @@ class PartitionOperation(Protocol[T, R]):
 
     def __call__(self, partition: Partition[T]) -> PartitionOutput[R] | Sequence[R]:
         """Mask one partition and return its output."""
-        ...
+        raise NotImplementedError()
 
 
 @dataclass(frozen=True, slots=True)
