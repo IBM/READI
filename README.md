@@ -51,6 +51,11 @@ For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
 OCR-backed pixel redaction and PS3.15-style header scrubbing. See
 [Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
 
+For large corpora, `risk_assessment.masking.partition` provides a
+substrate-agnostic contract with ordering, per-partition error handling,
+report aggregation, and pickle-safe worker jobs. See
+[Partitioned masking](docs/api/partition.md).
+
 When authorized re-identification is required, use the encrypted vault. The
 vault key is read from `READI_VAULT_KEY`; access requires an explicit
 authorizer and writes a JSONL audit trail.

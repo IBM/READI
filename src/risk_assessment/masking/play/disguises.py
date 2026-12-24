@@ -155,6 +155,16 @@ class EncipherDisguise(_RoleDisguise):
         self._ciphers: dict[tuple[str, int, int, bytes, bytes], IntegerCipher] = {}
         self._lock = threading.Lock()
 
+    def __getstate__(self) -> dict[str, Any]:
+        """Serialize the role without process-local locks or cipher caches."""
+        return {"role": self.role}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """Restore the role and rebuild process-local cipher state."""
+        self.role = state["role"]
+        self._ciphers = {}
+        self._lock = threading.Lock()
+
     def _cipher(self, role: Role, offset: int, size: int, context: DisguiseContext) -> IntegerCipher:
         key = self._key(context)
         cache_key = (role.name, offset, size, context.state.tweak, hashlib.sha256(key).digest())

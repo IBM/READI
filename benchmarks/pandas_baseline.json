@@ -1,0 +1,27 @@
+{
+  "benchmark": "pandas_masking_baseline",
+  "timestamp": "2026-12-24T01:52:52.509774+00:00",
+  "python": "3.13.15",
+  "pandas": "3.1.2",
+  "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "rows": 5000,
+  "partitions": 8,
+  "repetitions": 9,
+  "corpus_bytes": 352780,
+  "parity_verified": true,
+  "direct": {
+    "median_seconds": 0.2945649581961334,
+    "min_seconds": 0.2715593329630792,
+    "max_seconds": 0.30517216585576534,
+    "rows_per_second": 16974.184677699497,
+    "mb_per_second": 1.1976305741197657
+  },
+  "partitioned": {
+    "median_seconds": 0.24199662497267127,
+    "min_seconds": 0.23251945758238435,
+    "max_seconds": 0.26107133412733674,
+    "rows_per_second": 20661.445177446796,
+    "mb_per_second": 1.4577889259399361
+  }
+}

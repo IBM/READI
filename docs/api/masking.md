@@ -2,6 +2,14 @@
 
 ::: risk_assessment.masking
 
+## Partitioned masking
+
+`risk_assessment.masking.partition` defines the substrate-agnostic contract for
+masking an iterable of partitions, including ordering, per-partition error
+handling, report aggregation, and serialization. See
+[Partitioned masking](partition.md) for the contract, partition-safety rules,
+and the pandas benchmark baseline.
+
 ## Reversible pseudonymization
 
 `pseudonymize_factory` adds an encrypted, reversible action to a masking

@@ -12,8 +12,9 @@ Three report types are available, composable under :class:`ComplianceReport`:
 - :class:`MaskingAuditTrail` — every masking decision taken during
   :func:`~risk_assessment.masking.cleanse_dataframe_field`, recording
   the original text, the replacement, and the entity type.
-- :class:`RiskReport` — quasi-identifier discoveries and re-identification
-  risk estimates over a DataFrame.
+- :class:`RiskReport` — quasi-identifier discoveries, re-identification
+  risk estimates over a DataFrame, and model-level membership-inference
+  assessments.
 
 All reports are JSON-serialisable and carry a schema version plus a
 creation timestamp so consumers can handle format evolution and provenance.
@@ -31,12 +32,14 @@ from risk_assessment.reporting.audit import AuditEntry, MaskingAuditTrail
 from risk_assessment.reporting.compliance import ComplianceReport
 from risk_assessment.reporting.risk import RiskReport
 from risk_assessment.reporting.scan import EntityFinding, ScanReport
+from risk_assessment.vulnerability.membership_inference import MembershipInferenceReport
 
 __all__ = [
     "AuditEntry",
     "ComplianceReport",
     "EntityFinding",
     "MaskingAuditTrail",
+    "MembershipInferenceReport",
     "RiskReport",
     "ScanReport",
 ]

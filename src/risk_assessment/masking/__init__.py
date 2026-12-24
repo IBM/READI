@@ -39,6 +39,23 @@ from risk_assessment.masking.actions import (
     pseudonymize_factory,
     tagging_factory,
 )
+from risk_assessment.masking.partition import (
+    CallablePartitionOperation,
+    DataFramePartitionOperation,
+    Partition,
+    PartitionError,
+    PartitionExecutionError,
+    PartitionJob,
+    PartitionOperation,
+    PartitionOutput,
+    PartitionReport,
+    PartitionResult,
+    PlayPartitionOperation,
+    ensure_partition_safe,
+    ensure_picklable,
+    map_partitions,
+    run_partition,
+)
 from risk_assessment.masking.vault import (
     AccessAuthorizer,
     AccessDeniedError,
@@ -71,11 +88,22 @@ __all__ = [
     "AccessLog",
     "AccessLogError",
     "AccessOutcome",
+    "CallablePartitionOperation",
+    "DataFramePartitionOperation",
     "EncryptedFileVault",
     "EnvironmentKeyProvider",
     "JsonlAccessLog",
     "MaskingAuditTrail",
     "NLPReport",
+    "Partition",
+    "PartitionError",
+    "PartitionExecutionError",
+    "PartitionJob",
+    "PartitionOperation",
+    "PartitionOutput",
+    "PartitionReport",
+    "PartitionResult",
+    "PlayPartitionOperation",
     "ReidentificationService",
     "UnknownPseudonymError",
     "VaultAccessEvent",
@@ -88,8 +116,12 @@ __all__ = [
     "VaultKeyProvider",
     "VaultStore",
     "cleanse_dataframe_field",
+    "ensure_partition_safe",
+    "ensure_picklable",
     "generate_vault_key",
+    "map_partitions",
     "pseudonymize_factory",
+    "run_partition",
 ]
 
 
@@ -131,6 +163,7 @@ def cleanse_dataframe_field(
     transformations: dict[str, Callable[[str, str], str]] = _default_transformation_policy(),
     default: Callable[[str, str], str] = tagging_factory(),
     audit: MaskingAuditTrail | None = None,
+    report_index_offset: int = 0,
 ) -> DataFrame:
     """Apply entity masking to a text column of a DataFrame using pre-generated NLP reports.
 
@@ -145,8 +178,8 @@ def cleanse_dataframe_field(
         field_name: Column name of the free-text field to cleanse.
         nlp_report_directory: Directory containing one JSON NLP report per row.
         nlp_report_file_pattern: ``str.format``-style pattern for the report
-            filename.  ``{}`` is substituted with ``index + 1``.
-            Defaults to ``"mytext-{}.json"``.
+            filename.  ``{}`` is substituted with the 1-based row position
+            plus ``report_index_offset``.  Defaults to ``"mytext-{}.json"``.
         transformations: Mapping from entity type string to a
             ``(entity_type, entity_text) -> replacement_text`` callable.
             Defaults to a built-in policy covering common entity types.
@@ -155,6 +188,11 @@ def cleanse_dataframe_field(
         audit: Optional :class:`~risk_assessment.reporting.MaskingAuditTrail`;
             when provided, every masking decision (row index, entity type,
             original text, replacement) is recorded for compliance evidence.
+            Audit row indices are the DataFrame's original index labels.
+        report_index_offset: Offset added to the zero-based row position when
+            resolving report filenames.  Partitioned callers pass the
+            partition's global row offset here; audit row indices remain the
+            DataFrame's original index labels.
 
     Returns:
         The modified DataFrame (also mutated in-place).
@@ -164,13 +202,12 @@ def cleanse_dataframe_field(
             DataFrame cell value, or if an entity span does not match the
             annotation text.
     """
-    for index in data.index:
+    for position, index in enumerate(data.index):
+        report_index = position + report_index_offset
         logger.info("Processing %s", index)
-        report = _load_entities(Path(nlp_report_directory) / Path(nlp_report_file_pattern.format(index + 1)))
+        report = _load_entities(Path(nlp_report_directory) / Path(nlp_report_file_pattern.format(report_index + 1)))
 
-        row = data.iloc[[index]]
-        field = row[field_name]
-        text = field[index]
+        text = data.at[index, field_name]
 
         if report.extracted_text != text:
             raise ValueError(f"{report.extracted_text} -> {text}")

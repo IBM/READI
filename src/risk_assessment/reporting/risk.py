@@ -11,6 +11,7 @@ from risk_assessment.metrics.informationloss import ColumnInformation, ColumnTyp
 from risk_assessment.metrics.uniqueness_estimation import ZayatzEstimatorOptions, zayatz_estimator
 from risk_assessment.reporting.scan import SCHEMA_VERSION
 from risk_assessment.vulnerability.ducc.ducc import Ducc
+from risk_assessment.vulnerability.membership_inference import MembershipInferenceReport
 
 
 @dataclass
@@ -42,17 +43,21 @@ class RiskReport:
 
     Combines quasi-identifier discovery (which column combinations
     re-identify individuals) with population-uniqueness estimation (what
-    fraction of the population is uniquely identifiable).  Together these
-    are the quantitative core of a re-identification risk assessment.
+    fraction of the population is uniquely identifiable), and can carry a
+    model-level membership-inference assessment.  Together these are the
+    quantitative core of a data- and model-level privacy risk assessment.
 
     Attributes:
         quasi_identifiers: Minimal column combinations that act as
             quasi-identifiers (each list is one combination).
         uniqueness: Population-uniqueness estimate, if computed.
+        membership_inference: Model-level membership-inference assessment,
+            if computed.
     """
 
     quasi_identifiers: list[list[str]] = field(default_factory=list)
     uniqueness: UniquenessEstimate | None = None
+    membership_inference: MembershipInferenceReport | None = None
 
     @classmethod
     def from_dataframe(
@@ -96,10 +101,19 @@ class RiskReport:
             )
         return report
 
+    def add_membership_inference(self, report: MembershipInferenceReport) -> None:
+        """Attach a model-level membership-inference assessment.
+
+        Args:
+            report: Result of a membership-inference evaluation.
+        """
+        self.membership_inference = report
+
     def to_dict(self) -> dict[str, Any]:
         """Serialise to a JSON-compatible dictionary."""
         return {
             "schema_version": SCHEMA_VERSION,
             "quasi_identifiers": self.quasi_identifiers,
             "uniqueness": self.uniqueness.to_dict() if self.uniqueness else None,
+            "membership_inference": self.membership_inference.to_dict() if self.membership_inference else None,
         }
