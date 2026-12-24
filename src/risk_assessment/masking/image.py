@@ -159,7 +159,7 @@ class OCRBackend(Protocol):
 
     def recognize(self, image: Any) -> Sequence[OCRSpan]:
         """Return text spans and bounding boxes for *image*."""
-        ...
+        raise NotImplementedError()
 
 
 class RapidOCRBackend:
