@@ -81,7 +81,7 @@ class MaskScene(Scene):
             disguise=self.disguise,
         )
 
-        result = payload
+        result: str
         if self.role is not None and not self.role.match(payload):
             if self.on_invalid == "skip":
                 return payload

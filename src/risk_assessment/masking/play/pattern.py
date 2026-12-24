@@ -51,7 +51,7 @@ class _RoleNamespace(Mapping[str, Role]):
     def __getitem__(self, name: str) -> Role:
         if name in self.raw:
             if name in self.resolving:
-                raise PlayConfigurationError(f"Circular Role reference involving {name!r}")
+                raise KeyError(name)
             self.resolving.add(name)
             try:
                 role = role_from_spec(self.raw[name], self)
@@ -89,7 +89,10 @@ def compile_pattern(
     roles = builtin_roles()
     namespace = _RoleNamespace(raw_roles, roles)
     for name in raw_roles:
-        namespace[name]
+        try:
+            _ = namespace[name]
+        except KeyError as err:
+            raise PlayConfigurationError(f"Unable to resolve Role {name!r}") from err
 
     root_spec = spec.get("root")
     if root_spec is None:

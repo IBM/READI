@@ -4,17 +4,18 @@ Supported steps are child (``/tag``), descendant (``//tag``), wildcard
 (``*``), positional (``[n]``) and attribute predicates
 (``[@name]``, ``[@name='value']``).  Functions, axes and unions are
 intentionally out of scope.
+
+Parsing is implemented with linear scans rather than regular
+expressions so that hostile policy strings cannot trigger catastrophic
+backtracking.
 """
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 
 from risk_assessment.masking.play.errors import PlayConfigurationError
 from risk_assessment.masking.play.xml_span import XmlElement
-
-_ATTRIBUTE = re.compile(r"^@([^\]=]+?)(?:\s*=\s*['\"](.*)['\"])?$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,10 +59,7 @@ class XPath:
         for predicate in predicates:
             if predicate.isdigit():
                 continue
-            found = _ATTRIBUTE.match(predicate)
-            if found is None:
-                raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
-            name, expected = found.group(1), found.group(2)
+            name, expected = _parse_attribute_predicate(predicate)
             if name not in element.attributes:
                 return False
             if expected is not None and element.attributes[name] != expected:
@@ -110,15 +108,48 @@ class XPath:
         if bracket == -1:
             return token, ()
         name = token[:bracket]
-        predicates = tuple(re.findall(r"\[([^\]]*)\]", token[bracket:]))
         if not name:
             raise PlayConfigurationError(f"XPath step {token!r} is missing an element name")
-        reconstructed = name + "".join(f"[{predicate}]" for predicate in predicates)
-        if reconstructed != token:
-            raise PlayConfigurationError(f"Invalid XPath step {token!r}")
+
+        predicates: list[str] = []
+        position = bracket
+        while position < len(token):
+            if token[position] != "[":
+                raise PlayConfigurationError(f"Invalid XPath step {token!r}")
+            end = token.find("]", position + 1)
+            if end == -1:
+                raise PlayConfigurationError(f"Unbalanced predicate in XPath step {token!r}")
+            predicates.append(token[position + 1 : end])
+            position = end + 1
+
         for predicate in predicates:
             if predicate.isdigit():
                 continue
-            if not predicate.startswith("@") or _ATTRIBUTE.match(predicate) is None:
+            if not predicate.startswith("@"):
                 raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
-        return name, predicates
+            _parse_attribute_predicate(predicate)
+        return name, tuple(predicates)
+
+
+def _parse_attribute_predicate(predicate: str) -> tuple[str, str | None]:
+    """Parse ``@name`` or ``@name='value'`` without a backtracking regex."""
+    if not predicate.startswith("@"):
+        raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
+    body = predicate[1:]
+    if not body:
+        raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
+
+    if "=" not in body:
+        name, expected = body.strip(), None
+    else:
+        name, _, value = body.partition("=")
+        name = name.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] in {"'", '"'} and value[-1] == value[0]:
+            expected = value[1:-1]
+        else:
+            raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
+
+    if not name or any(char in name for char in "[]='\"") or any(char.isspace() for char in name):
+        raise PlayConfigurationError(f"Unsupported XPath predicate [{predicate}]")
+    return name, expected

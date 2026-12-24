@@ -27,7 +27,7 @@ from typing import Any
 import re2
 
 from risk_assessment.masking.play.errors import PlayConfigurationError, RoleError
-from risk_assessment.masking.play.state import Span
+from risk_assessment.masking.play.spans import Span
 
 IndexTransform = Callable[[int, int, int], int]
 """``transform(index, offset, size)`` returns a new index in the same sub-domain."""
