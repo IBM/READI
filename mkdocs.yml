@@ -33,6 +33,7 @@ nav:
       - anonymization: api/anonymization.md
       - masking: api/masking.md
       - masking.vault: api/vault.md
+      - play: api/play.md
       - vulnerability: api/vulnerability.md
       - metrics: api/metrics.md
       - readi: api/readi.md
