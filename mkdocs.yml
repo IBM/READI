@@ -35,6 +35,7 @@ nav:
       - masking.vault: api/vault.md
       - play: api/play.md
       - vulnerability: api/vulnerability.md
+      - membership_inference: api/membership_inference.md
       - metrics: api/metrics.md
       - readi: api/readi.md
       - utility: api/utility.md
