@@ -81,6 +81,9 @@ dp = [
     # version verified to work with it.
     "scikit-learn>=1.5.2,<1.9",
 ]
+ray = [
+  "ray>=2.40.0",
+]
 image = [
     "onnxruntime>=1.32.0",
     "pillow>=13.0.0",

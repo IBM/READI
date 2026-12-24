@@ -56,6 +56,11 @@ from risk_assessment.masking.partition import (
     map_partitions,
     run_partition,
 )
+
+try:
+    from risk_assessment.masking.ray_adapter import map_partitions_with_ray
+except ImportError:
+    map_partitions_with_ray = None  # type: ignore[assignment]
 from risk_assessment.masking.vault import (
     AccessAuthorizer,
     AccessDeniedError,
