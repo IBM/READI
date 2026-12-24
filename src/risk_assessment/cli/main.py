@@ -51,12 +51,36 @@ def build_parser() -> argparse.ArgumentParser:
 
     mask = subparsers.add_parser("mask", help="Apply masking to detected entities")
     _add_common_arguments(mask)
-    mask.add_argument(
+    action_group = mask.add_mutually_exclusive_group()
+    action_group.add_argument(
         "--action",
         choices=["redact", "tag", "synthetic"],
         default="redact",
         help="Masking action (default: redact)",
     )
+    action_group.add_argument(
+        "--play",
+        type=Path,
+        default=None,
+        help="Play policy JSON to apply instead of --action",
+    )
+    mask.add_argument(
+        "--vault",
+        type=Path,
+        default=None,
+        help="Vault file for Play policies using the 'vault' disguise",
+    )
+    mask.add_argument(
+        "--key-env",
+        default=None,
+        help="Environment variable with a base64-encoded 256-bit key for keyed disguises",
+    )
+
+    play = subparsers.add_parser("play", help="Validate and inspect Play policies")
+    play_subparsers = play.add_subparsers(dest="play_command", required=True)
+    validate = play_subparsers.add_parser("validate", help="Validate a Play policy file")
+    validate.add_argument("path", type=Path, help="Play policy JSON")
+    play_subparsers.add_parser("disguises", help="List built-in disguises")
 
     report = subparsers.add_parser("report", help="Emit a compliance report")
     _add_common_arguments(report)
@@ -89,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_mask(args)
         if args.command == "report":
             return _cmd_report(args)
+        if args.command == "play":
+            return _cmd_play(args)
     except Exception as e:
         print(f"readi: error: {e}", file=sys.stderr)
         return 1
@@ -122,7 +148,15 @@ def _cmd_mask(args: argparse.Namespace) -> int:
         return 1
 
     output_dir = args.output if args.output is not None else None
-    masked_count = mask_files(files, args.detection_type, args.action, output_dir)
+    masked_count = mask_files(
+        files,
+        args.detection_type,
+        args.action,
+        output_dir,
+        play_path=args.play,
+        vault_path=args.vault,
+        key_env=args.key_env,
+    )
     print(f"readi: masked {masked_count} file(s)")
     return 0
 
@@ -137,6 +171,30 @@ def _cmd_report(args: argparse.Namespace) -> int:
     report = build_compliance_report(files, args.detection_type, args.population_size)
     _write_json(report.to_dict(), args.output)
     return 0
+
+
+def _cmd_play(args: argparse.Namespace) -> int:
+    """Handle the ``readi play`` subcommands."""
+    from risk_assessment.masking.play import DisguiseRegistry, Play, PlayError
+
+    if args.play_command == "validate":
+        try:
+            Play.from_file(args.path)
+        except PlayError as err:
+            print(f"readi: invalid Play policy: {err}", file=sys.stderr)
+            return 1
+        print(f"readi: {args.path} is a valid Play policy")
+        return 0
+
+    if args.play_command == "disguises":
+        for name, capabilities in DisguiseRegistry.with_defaults().describe().items():
+            print(
+                f"{name:24} reversible={capabilities.reversible!s:5} "
+                f"repeatable={capabilities.repeatable!s:5} role={capabilities.requires_role}",
+            )
+        return 0
+
+    return 1
 
 
 def _write_json(data: dict, output: Path | None) -> None:
