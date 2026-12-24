@@ -1,7 +1,19 @@
-"""Play masking engine primitives.
+"""Play: policy-driven masking for structured and unstructured payloads.
 
-This module exposes the value-domain and transformation layer.  The
-policy compiler and scene graph are added on top of these primitives.
+A Play is a JSON policy compiled into a graph of Scenes.  Cues select
+fragments, Directions guard execution, Roles describe value domains,
+and Disguises transform the selected values.
+
+Typical usage::
+
+    from risk_assessment.masking.play import Play, PlayState
+
+    play = Play.from_file("policy.json")
+    masked = play.run(
+        payload,
+        metadata={"environment": "prod"},
+        state=PlayState(key=key_bytes, tweak=b"tenant-42"),
+    )
 """
 
 from risk_assessment.masking.play.directions import Direction
@@ -19,6 +31,7 @@ from risk_assessment.masking.play.errors import (
     RoleError,
 )
 from risk_assessment.masking.play.keys import key_from_env
+from risk_assessment.masking.play.play import Play
 from risk_assessment.masking.play.roles import (
     CompositeRole,
     FixedRole,
@@ -46,6 +59,7 @@ __all__ = [
     "IdentifierRole",
     "IntegerRole",
     "NotReversibleError",
+    "Play",
     "PlayConfigurationError",
     "PlayError",
     "PlayExecutionError",
