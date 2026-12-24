@@ -12,9 +12,9 @@ class PlayStorage(MappingStorage):
     """Instance-local, lock-protected storage for sequential tags.
 
     The legacy :class:`~risk_assessment.masking.actions.InMemoryMappingStorage`
-    keeps its mapping at class level, which makes independent callers share
-    labels.  A Play must not inherit that behaviour: each Play gets its own
-    storage so repeatability is scoped to the Play instance.
+    default is shared at factory level, which can make independent callers
+    share labels.  A Play must not inherit that behaviour: each Play gets its
+    own storage so repeatability is scoped to the Play instance.
     """
 
     def __init__(self) -> None:
@@ -29,6 +29,15 @@ class PlayStorage(MappingStorage):
                 type_labels[value] = f"{type_name.upper()}-{len(type_labels) + 1}"
             return type_labels[value]
 
+    def __getstate__(self) -> dict[str, Any]:
+        """Serialize labels without the process-local lock."""
+        return {"labels": self._labels}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """Restore labels and create a fresh lock for this process."""
+        self._labels = state["labels"]
+        self._lock = threading.RLock()
+
 
 class PlayRuntime:
     """Objects shared by all runs of one Play instance."""
@@ -36,4 +45,14 @@ class PlayRuntime:
     def __init__(self, bindings: dict[str, Any] | None = None) -> None:
         self.bindings: dict[str, Any] = dict(bindings or {})
         self.storage = PlayStorage()
+        self.lock = threading.RLock()
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Serialize bindings and storage without the process-local lock."""
+        return {"bindings": self.bindings, "storage": self.storage}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """Restore runtime state and create a fresh lock for this process."""
+        self.bindings = state["bindings"]
+        self.storage = state["storage"]
         self.lock = threading.RLock()

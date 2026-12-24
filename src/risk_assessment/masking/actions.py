@@ -26,11 +26,10 @@ Available actions:
 """
 
 from abc import ABC, abstractmethod
-from collections import defaultdict
 from collections.abc import Callable
 from hashlib import sha256
 from random import choice
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from faker import Faker
 from pandas import Series
@@ -64,19 +63,34 @@ class InMemoryMappingStorage(MappingStorage):
     """In-memory implementation of :class:`MappingStorage`.
 
     Labels are assigned sequentially per entity type (``TYPE-1``, ``TYPE-2``,
-    …) and held in a class-level dictionary for the lifetime of the process.
+    …).  Each instance owns its mapping, so independent callers can choose
+    between isolated and shared scopes.  The default storage passed to
+    :func:`tagging_factory` is shared by callers of that factory.
     """
 
-    _known_mapping: ClassVar[dict[str, dict[str, str]]] = defaultdict(dict)
+    def __init__(self) -> None:
+        self._known_mapping: dict[str, dict[str, str]] = {}
 
     def get_or_create(self, type_name: str, value: str) -> str:
         """Return or create a sequential label for ``value`` under ``type_name``."""
-        type_dict: dict[str, str] = self._known_mapping[type_name]
+        type_dict = self._known_mapping.setdefault(type_name, {})
 
         if value not in type_dict:
             type_dict[value] = f"{type_name.upper()}-{len(type_dict) + 1}"
 
         return type_dict[value]
+
+
+class _TaggingAction:
+    """Picklable callable produced by :func:`tagging_factory`."""
+
+    __slots__ = ("_storage",)
+
+    def __init__(self, storage: MappingStorage) -> None:
+        self._storage = storage
+
+    def __call__(self, entity_type: str, entity_text: str) -> str:
+        return self._storage.get_or_create(entity_type, entity_text)
 
 
 def tagging_factory(storage: MappingStorage = InMemoryMappingStorage()) -> Callable[[str, str], str]:
@@ -93,11 +107,7 @@ def tagging_factory(storage: MappingStorage = InMemoryMappingStorage()) -> Calla
     Returns:
         A ``(entity_type, entity_text) -> label`` callable.
     """
-
-    def _tagging_operator(entity_type: str, entity_text: str) -> str:
-        return storage.get_or_create(entity_type, entity_text)
-
-    return _tagging_operator
+    return _TaggingAction(storage)
 
 
 class _PseudonymizeAction:
@@ -145,6 +155,19 @@ def is_reversible_action(action: Callable[[str, str], str]) -> bool:
     return getattr(action, "__readi_reversible__", False) is True
 
 
+class _RedactAction:
+    """Picklable callable produced by :func:`redact_factory`."""
+
+    __slots__ = ("size", "symbol")
+
+    def __init__(self, symbol: str, size: int) -> None:
+        self.symbol = symbol
+        self.size = size
+
+    def __call__(self, _entity_type: str, _entity_text: str) -> str:
+        return self.symbol * self.size
+
+
 def redact_factory(symbol: str = "X", size: int = 3) -> Callable[[str, str], str]:
     """Create a fixed-length redaction transformation.
 
@@ -156,7 +179,7 @@ def redact_factory(symbol: str = "X", size: int = 3) -> Callable[[str, str], str
         A ``(entity_type, entity_text) -> redacted_text`` callable that always
         returns ``symbol * size`` regardless of the input.
     """
-    return lambda x, y: symbol * size
+    return _RedactAction(symbol, size)
 
 
 def tagging_with_hash(entity_type: str, entity_text: str) -> str:
@@ -206,6 +229,20 @@ def format_preserving_redact(_: str, enity_text: str) -> str:
     return "".join(["X" if c.isalnum() else c for c in enity_text])
 
 
+class _RandomFromSeriesAction:
+    """Picklable callable produced by :func:`random_from_series_factory`."""
+
+    __slots__ = ("_pool",)
+
+    def __init__(self, values: Series) -> None:
+        self._pool = tuple(values)
+
+    def __call__(self, _entity_type: str, _entity_text: str) -> str:
+        # Deliberately a plain (non-cryptographic) draw: the pool is the
+        # replacement vocabulary, so variety - not unpredictability - is the goal.
+        return str(choice(self._pool))  # noqa: S311
+
+
 def random_from_series_factory(values: Series) -> Callable[[str, str], str]:
     """Create a masking action that replaces an entity with a random value from *values*.
 
@@ -231,14 +268,7 @@ def random_from_series_factory(values: Series) -> Callable[[str, str], str]:
         action = random_from_series_factory(fake_names)
         print(action("Person", "John Doe"))  # e.g. "Carol"
     """
-    pool = list(values)
-
-    def _replace(_entity_type: str, _entity_text: str) -> str:
-        # Deliberately a plain (non-cryptographic) draw: the pool is the
-        # replacement vocabulary, so variety - not unpredictability - is the goal.
-        return str(choice(pool))  # noqa: S311
-
-    return _replace
+    return _RandomFromSeriesAction(values)
 
 
 def no_action(value: str, _: str) -> str:
@@ -275,6 +305,43 @@ _ENTITY_TYPE_TO_FAKER: dict[str, str] = {
 }
 
 
+class _SyntheticSubstitutionAction:
+    """Picklable callable produced by :func:`synthetic_substitution_factory`."""
+
+    def __init__(self, locale: str, seed: int | None) -> None:
+        self.locale = locale
+        self.seed = seed
+        self.mapping: dict[str, str] = {}
+        self._fake = self._new_faker()
+
+    def _new_faker(self) -> Faker:
+        fake = Faker(self.locale)
+        if self.seed is not None:
+            fake.seed_instance(self.seed)
+        return fake
+
+    def __call__(self, entity_type: str, entity_text: str) -> str:
+        key = f"{entity_type}\x00{entity_text}"
+        if key not in self.mapping:
+            generator_name = _ENTITY_TYPE_TO_FAKER.get(entity_type)
+            if generator_name is not None:
+                self.mapping[key] = str(getattr(self._fake, generator_name)())
+            else:
+                self.mapping[key] = self._fake.word()
+        return self.mapping[key]
+
+    def __getstate__(self) -> dict[str, Any]:
+        # Faker's generator state is intentionally rebuilt from the seed.  The
+        # explicit mapping preserves every replacement already handed out.
+        return {"locale": self.locale, "seed": self.seed, "mapping": self.mapping}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.locale = state["locale"]
+        self.seed = state["seed"]
+        self.mapping = state["mapping"]
+        self._fake = self._new_faker()
+
+
 def synthetic_substitution_factory(
     locale: str = "en_US",
     seed: int | None = None,
@@ -306,21 +373,4 @@ def synthetic_substitution_factory(
         print(action("Person", "John Doe"))    # e.g. "Jessica Miller"
         print(action("Email", "john@x.com"))  # e.g. "vsmith@example.org"
     """
-
-    fake = Faker(locale)
-    if seed is not None:
-        fake.seed_instance(seed)
-
-    mapping: dict[str, str] = {}
-
-    def _replace(entity_type: str, entity_text: str) -> str:
-        key = f"{entity_type}\x00{entity_text}"
-        if key not in mapping:
-            generator_name = _ENTITY_TYPE_TO_FAKER.get(entity_type)
-            if generator_name is not None:
-                mapping[key] = str(getattr(fake, generator_name)())
-            else:
-                mapping[key] = fake.word()
-        return mapping[key]
-
-    return _replace
+    return _SyntheticSubstitutionAction(locale, seed)
