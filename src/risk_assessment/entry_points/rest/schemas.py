@@ -6,7 +6,9 @@ stability commitment: breaking changes require a schema version bump.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Any
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class DetectionRequest(BaseModel):
@@ -85,3 +87,39 @@ class HealthResponse(BaseModel):
 
     status: str = "ok"
     version: str = "1.0"
+
+
+class PlayMaskRequest(BaseModel):
+    """Request body for /mask."""
+
+    payload: str = Field(..., min_length=1, max_length=1_000_000)
+    play: dict[str, Any] | None = Field(None, description="Inline Play policy")
+    play_id: str | None = Field(None, description="Previously stored Play policy")
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    tweak: str = Field("", max_length=1024, description="Non-secret domain separator")
+
+    @model_validator(mode="after")
+    def _exactly_one_policy(self) -> PlayMaskRequest:
+        if (self.play is None) == (self.play_id is None):
+            raise ValueError("Provide exactly one of 'play' or 'play_id'")
+        return self
+
+
+class PlayMaskResponse(BaseModel):
+    """Response for /mask."""
+
+    masked_payload: str = Field(..., description="The processed payload")
+    decisions: int = Field(..., ge=0, description="Number of masking decisions")
+
+
+class PlayDocument(BaseModel):
+    """Request body for storing a Play policy."""
+
+    play: dict[str, Any]
+
+
+class PlaySummary(BaseModel):
+    """Stored Play policy metadata."""
+
+    play_id: str
+    status: str = "stored"
