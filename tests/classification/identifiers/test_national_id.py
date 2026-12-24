@@ -48,6 +48,25 @@ def test_mexican_curp():
         assert identifier.is_of_this_type(example), example
 
 
+def test_mexican_curp_century_marker():
+    identifier = MexicoCURP()
+
+    # Position 17 is a digit for births up to 1999 and a letter from 2000 on.
+    valid = [
+        "RACW050729MMCSHNA2",  # SEGOB spec example, born 2005-07-29.
+        "BUQS000229HGRKWCA1",  # born 2000-02-29; 2000 is a leap year.
+        "HEGG560427MVZRRL04",  # born 1956-04-27.
+    ]
+    for example in valid:
+        assert identifier.is_of_this_type(example), example
+
+    invalid = [
+        "BUQS000229HGRKWC01",  # born 1900-02-29; 1900 is not a leap year.
+    ]
+    for example in invalid:
+        assert not identifier.is_of_this_type(example), example
+
+
 def test_canada_social_insurance_number():
     examples = [
         "046 454 286",  # <--- A fictitious, but valid, SIN.

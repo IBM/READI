@@ -403,7 +403,9 @@ class MexicoCURP(Identifier):
             day = int(match.group(3), base=10)
             state = match.group(4)
             century_flag = match.group(5)
-            year = int(f"20{year_2d}") if all(c.isdigit() for c in century_flag) else int(f"19{year_2d}")
+            # Position 17 is a digit for births up to 1999 and a letter for
+            # births from 2000 onwards (SEGOB CURP specification).
+            year = int(f"19{year_2d}") if century_flag.isdigit() else int(f"20{year_2d}")
 
             if state in self.states and _valid_birth_date(day, month, year) and _valid_curp_parity(text):
                 return True
