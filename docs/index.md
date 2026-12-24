@@ -15,6 +15,7 @@ unstructured documents.
 - **Advanced PII detection** across structured and unstructured data
 - **Anonymization** with k-Anonymity, l-Diversity and t-Closeness constraints
 - **Masking actions** for free text (redaction, tagging, hashing)
+- **Image and DICOM redaction** with optional OCR and header scrubbing
 - **Reversible pseudonymization** with an encrypted vault and audited,
   authorized re-identification
 - **REST API** for remote processing (optional `rest` extra)
@@ -27,7 +28,8 @@ pip install readi-privacy
 ```
 
 Optional extras: `rest` (FastAPI server), `presidio` (Microsoft Presidio
-analyzer integration).
+analyzer integration), `image` (OCR-backed image redaction), and `dicom`
+(DICOM header and pixel redaction).
 
 ## Quick start
 

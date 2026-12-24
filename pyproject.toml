@@ -81,6 +81,14 @@ dp = [
     # version verified to work with it.
     "scikit-learn>=1.5.2,<1.9",
 ]
+image = [
+    "onnxruntime>=1.32.0",
+    "pillow>=13.0.0",
+    "rapidocr>=3.10.1",
+]
+dicom = [
+    "pydicom>=3.0.2",
+]
 
 [project.scripts]
 readi = "risk_assessment.cli.main:main"

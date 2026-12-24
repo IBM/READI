@@ -47,6 +47,10 @@ policy = {"Email": tagging_factory(), "CreditCardNumber": format_preserving_reda
 cleaned = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
 ```
 
+For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
+OCR-backed pixel redaction and PS3.15-style header scrubbing. See
+[Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
+
 When authorized re-identification is required, use the encrypted vault. The
 vault key is read from `READI_VAULT_KEY`; access requires an explicit
 authorizer and writes a JSONL audit trail.
@@ -104,6 +108,8 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 |-------|-------------|
 | `rest` | FastAPI server for the REST API below |
 | `presidio` | Microsoft Presidio analyzer integration |
+| `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
+| `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
 | `dp` | Differential-privacy statistics via diffprivlib (IBM Research) |
 | `dev` | Development tools (pytest, ruff, ty, …) |
 
