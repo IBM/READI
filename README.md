@@ -47,6 +47,11 @@ policy = {"Email": tagging_factory(), "CreditCardNumber": format_preserving_reda
 cleaned = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
 ```
 
+For large corpora, `risk_assessment.masking.partition` provides a
+substrate-agnostic contract with ordering, per-partition error handling,
+report aggregation, and pickle-safe worker jobs. See
+[Partitioned masking](docs/api/partition.md).
+
 When authorized re-identification is required, use the encrypted vault. The
 vault key is read from `READI_VAULT_KEY`; access requires an explicit
 authorizer and writes a JSONL audit trail.
