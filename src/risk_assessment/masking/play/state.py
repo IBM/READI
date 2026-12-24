@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from risk_assessment.masking.play.spans import Span
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from risk_assessment.masking.play.disguises import Disguise
-    from risk_assessment.masking.play.roles import Role
     from risk_assessment.masking.play.runtime import PlayRuntime
     from risk_assessment.reporting.audit import MaskingAuditTrail
 
@@ -29,14 +29,6 @@ class PlayState:
 
 
 @dataclass(frozen=True, slots=True)
-class Span:
-    """A half-open character span."""
-
-    start: int
-    end: int
-
-
-@dataclass(frozen=True, slots=True)
 class Selection:
     """A payload fragment selected for further processing."""
 
@@ -44,7 +36,7 @@ class Selection:
     end: int
     text: str
     entity_type: str | None = None
-    role: Role | None = None
+    role: Any = None
     meta: Any = None
 
 
@@ -66,8 +58,11 @@ class DisguiseContext:
 
     entity_type: str
     text: str
-    role: Role | None
+    role: Any
     state: PlayState
     metadata: Mapping[str, Any]
     runtime: PlayRuntime
-    disguise: Disguise | None = None
+    disguise: Any = None
+
+
+__all__ = ["DisguiseContext", "PlayState", "RunContext", "Selection", "Span"]

@@ -81,8 +81,10 @@ class TestPlayStore:
         assert response.status_code == 200
         assert response.json() == {"play_id": play_id, "status": "stored"}
 
-        assert play_id in client.get("/plays").json()["play_ids"]
-        assert client.get(f"/plays/{play_id}").json()["play"] == play_spec
+        listed = client.get("/plays").json()["play_ids"]
+        assert play_id in listed
+        fetched = client.get(f"/plays/{play_id}").json()["play"]
+        assert fetched == play_spec
 
         masked = client.post("/mask", json={"payload": "secret", "play_id": play_id})
         assert masked.status_code == 200
