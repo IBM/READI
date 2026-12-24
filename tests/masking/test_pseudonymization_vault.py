@@ -16,6 +16,7 @@ from risk_assessment.masking import cleanse_dataframe_field
 from risk_assessment.masking.actions import pseudonymize_factory
 from risk_assessment.masking.vault import (
     AccessDeniedError,
+    AccessLog,
     AccessLogError,
     EncryptedFileVault,
     EnvironmentKeyProvider,
@@ -289,10 +290,7 @@ class TestReidentificationService:
         assert [event["outcome"] for event in events] == ["error"]
 
     def test_access_log_failure_fails_closed(self, vault: EncryptedFileVault) -> None:
-        class FailingAccessLog(JsonlAccessLog):
-            def __init__(self) -> None:
-                pass
-
+        class FailingAccessLog(AccessLog):
             def record(self, event: VaultAccessEvent) -> None:
                 raise AccessLogError("disk full")
 
