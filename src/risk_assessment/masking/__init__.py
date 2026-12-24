@@ -15,6 +15,12 @@ Typical usage::
         "CreditCardNumber": format_preserving_redact,
     }
     cleansed_df = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
+
+For reversible pseudonymization, use
+:func:`~risk_assessment.masking.actions.pseudonymize_factory` with an
+:class:`~risk_assessment.masking.vault.EncryptedFileVault`.  Authorized
+re-identification is provided by
+:class:`~risk_assessment.masking.vault.ReidentificationService`.
 """
 
 import json
@@ -26,10 +32,65 @@ from typing import Any
 
 from pandas import DataFrame
 
-from risk_assessment.masking.actions import format_preserving_redact, no_action, tagging_factory
+from risk_assessment.masking.actions import (
+    format_preserving_redact,
+    is_reversible_action,
+    no_action,
+    pseudonymize_factory,
+    tagging_factory,
+)
+from risk_assessment.masking.vault import (
+    AccessAuthorizer,
+    AccessDeniedError,
+    AccessLog,
+    AccessLogError,
+    AccessOutcome,
+    EncryptedFileVault,
+    EnvironmentKeyProvider,
+    JsonlAccessLog,
+    ReidentificationService,
+    UnknownPseudonymError,
+    VaultAccessEvent,
+    VaultAuthorizationError,
+    VaultConfigurationError,
+    VaultDecryptionError,
+    VaultEntry,
+    VaultError,
+    VaultIntegrityError,
+    VaultKeyProvider,
+    VaultStore,
+    generate_vault_key,
+)
 from risk_assessment.reporting.audit import MaskingAuditTrail
 
 logger = logging.getLogger(__file__)
+
+__all__ = [
+    "AccessAuthorizer",
+    "AccessDeniedError",
+    "AccessLog",
+    "AccessLogError",
+    "AccessOutcome",
+    "EncryptedFileVault",
+    "EnvironmentKeyProvider",
+    "JsonlAccessLog",
+    "MaskingAuditTrail",
+    "NLPReport",
+    "ReidentificationService",
+    "UnknownPseudonymError",
+    "VaultAccessEvent",
+    "VaultAuthorizationError",
+    "VaultConfigurationError",
+    "VaultDecryptionError",
+    "VaultEntry",
+    "VaultError",
+    "VaultIntegrityError",
+    "VaultKeyProvider",
+    "VaultStore",
+    "cleanse_dataframe_field",
+    "generate_vault_key",
+    "pseudonymize_factory",
+]
 
 
 @dataclass
@@ -120,7 +181,8 @@ def cleanse_dataframe_field(
             if entity_text != annotation_text:
                 raise ValueError("Entity and text span strings do not match")
 
-            transformed_text = (transformations.get(entity_type, default))(entity_type, entity_text)
+            transformation = transformations.get(entity_type, default)
+            transformed_text = transformation(entity_type, entity_text)
 
             if audit is not None:
                 audit.record(
@@ -128,6 +190,7 @@ def cleanse_dataframe_field(
                     entity_type=entity_type,
                     original_text=entity_text,
                     replacement_text=transformed_text,
+                    reversible=is_reversible_action(transformation),
                 )
 
             text = text[0:begin] + transformed_text + text[end:]

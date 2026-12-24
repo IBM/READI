@@ -36,7 +36,8 @@ entities = analyzer.detect("John Doe can be reached at john.doe@example.com")
 
 ### 2. Mitigate — mask text, anonymize tables
 
-For free text, a policy-driven masking framework (redaction, tagging, hashing, format-preserving):
+For free text, a policy-driven masking framework (redaction, tagging, hashing,
+format-preserving, and reversible pseudonymization):
 
 ```python
 from risk_assessment.masking import cleanse_dataframe_field
@@ -44,6 +45,34 @@ from risk_assessment.masking.actions import format_preserving_redact, tagging_fa
 
 policy = {"Email": tagging_factory(), "CreditCardNumber": format_preserving_redact}
 cleaned = cleanse_dataframe_field(df, "notes", "./nlp_reports/", transformations=policy)
+```
+
+When authorized re-identification is required, use the encrypted vault. The
+vault key is read from `READI_VAULT_KEY`; access requires an explicit
+authorizer and writes a JSONL audit trail.
+
+```python
+from risk_assessment.masking import (
+    EncryptedFileVault,
+    JsonlAccessLog,
+    ReidentificationService,
+    pseudonymize_factory,
+)
+
+vault = EncryptedFileVault("./vault.json")
+policy = {"Email": pseudonymize_factory(vault)}
+
+
+def authorizer(actor: str, purpose: str, pseudonym: str) -> bool:
+    # Replace with a check against your authenticated identity/role context.
+    return actor == "privacy-officer" and purpose == "data-correction"
+
+
+service = ReidentificationService(
+    vault=vault,
+    authorizer=authorizer,
+    access_log=JsonlAccessLog("./vault-access.jsonl"),
+)
 ```
 
 For tabular data, lattice-based anonymization with formal privacy constraints (k-anonymity, l-diversity, t-closeness) via Mondrian, OLA and FLASH:
