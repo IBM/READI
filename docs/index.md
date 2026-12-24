@@ -24,8 +24,8 @@ unstructured documents.
 pip install readi-privacy
 ```
 
-Optional extras: `stanza` (Stanza NLP pipeline), `rest` (FastAPI server),
-`presidio` (Microsoft Presidio analyzer integration).
+Optional extras: `rest` (FastAPI server), `presidio` (Microsoft Presidio
+analyzer integration).
 
 ## Quick start
 
