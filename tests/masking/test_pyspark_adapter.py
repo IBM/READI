@@ -7,15 +7,6 @@ import pytest
 
 pytest.importorskip("pyspark", reason="pyspark extra not installed")
 
-_java = shutil.which("java")
-if _java is None:
-    pytest.skip("Java not available for PySpark", allow_module_level=True)
-
-try:
-    subprocess.run([_java, "-version"], capture_output=True, check=True)  # noqa: S603
-except (FileNotFoundError, subprocess.CalledProcessError):
-    pytest.skip("Java not available for PySpark", allow_module_level=True)
-
 from pyspark.sql import SparkSession
 
 from risk_assessment.masking.partition import (
@@ -26,6 +17,15 @@ from risk_assessment.masking.pyspark_adapter import (
     map_partitions_with_pyspark,
     mask_spark_column,
 )
+
+_java = shutil.which("java")
+if _java is None:
+    pytest.skip("Java not available for PySpark", allow_module_level=True)
+else:
+    try:
+        subprocess.run([_java, "-version"], capture_output=True, check=True)  # noqa: S603
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        pytest.skip("Java not available for PySpark", allow_module_level=True)
 
 
 class _NotPartitionSafe:
@@ -76,7 +76,7 @@ class TestMaskSparkColumn:
 class TestMapPartitions:
     def test_basic_with_report(self, spark):
         df = _make_df(spark, ["hello", "world", "foo"])
-        result, report = map_partitions_with_pyspark(spark, df, "text", _upper_operation())
+        _, report = map_partitions_with_pyspark(spark, df, "text", _upper_operation())
         assert isinstance(report, PartitionReport)
         assert report.ok
 

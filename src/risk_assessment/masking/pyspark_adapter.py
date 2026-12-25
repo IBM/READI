@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import Any
 
 from risk_assessment.masking.partition import (
     Partition,
@@ -12,10 +12,6 @@ from risk_assessment.masking.partition import (
     ensure_picklable,
     run_partition,
 )
-
-if TYPE_CHECKING:
-    T = TypeVar("T")
-    R = TypeVar("R")
 
 
 def mask_spark_column(
