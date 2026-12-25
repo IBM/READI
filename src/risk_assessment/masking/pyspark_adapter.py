@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from risk_assessment.masking.partition import (
     Partition,
@@ -23,7 +23,7 @@ def mask_spark_column(
     data,
     text_column: str,
     operation: PartitionOperation[str, str],
-) -> object:
+) -> Any:
     """Apply masking to a Spark DataFrame column via a broadcast UDF."""
     from pyspark.sql.functions import col, udf
     from pyspark.sql.types import StringType
@@ -53,7 +53,7 @@ def map_partitions_with_pyspark(
     *,
     batch_size: int = 10_000,
     require_partition_safe: bool = True,
-) -> tuple[object, PartitionReport[str]]:
+) -> tuple[Any, PartitionReport[str]]:
     """Mask a text column in a Spark DataFrame using the partition contract."""
     from risk_assessment.masking.partition import map_partitions
 
