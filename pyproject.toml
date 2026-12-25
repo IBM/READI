@@ -92,6 +92,9 @@ image = [
 dicom = [
     "pydicom>=3.0.2",
 ]
+polars = [
+    "polars>=1.0.0",
+]
 
 [project.scripts]
 readi = "risk_assessment.cli.main:main"

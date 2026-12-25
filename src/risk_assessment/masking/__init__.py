@@ -61,6 +61,11 @@ try:
     from risk_assessment.masking.ray_adapter import map_partitions_with_ray
 except ImportError:
     map_partitions_with_ray = None  # type: ignore[assignment]
+
+try:
+    from risk_assessment.masking.polars_adapter import map_partitions_with_polars
+except ImportError:
+    map_partitions_with_polars = None  # type: ignore[assignment]
 from risk_assessment.masking.vault import (
     AccessAuthorizer,
     AccessDeniedError,
@@ -125,6 +130,7 @@ __all__ = [
     "ensure_picklable",
     "generate_vault_key",
     "map_partitions",
+    "map_partitions_with_polars",
     "map_partitions_with_ray",
     "pseudonymize_factory",
     "run_partition",
