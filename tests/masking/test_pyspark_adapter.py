@@ -7,8 +7,12 @@ import pytest
 
 pytest.importorskip("pyspark", reason="pyspark extra not installed")
 
+_java = shutil.which("java")
+if _java is None:
+    pytest.skip("Java not available for PySpark", allow_module_level=True)
+
 try:
-    subprocess.run([shutil.which("java"), "-version"], capture_output=True, check=True)  # noqa: S603
+    subprocess.run([_java, "-version"], capture_output=True, check=True)  # noqa: S603
 except (FileNotFoundError, subprocess.CalledProcessError):
     pytest.skip("Java not available for PySpark", allow_module_level=True)
 
