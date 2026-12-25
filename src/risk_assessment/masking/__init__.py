@@ -125,6 +125,7 @@ __all__ = [
     "ensure_picklable",
     "generate_vault_key",
     "map_partitions",
+    "map_partitions_with_ray",
     "pseudonymize_factory",
     "run_partition",
 ]
