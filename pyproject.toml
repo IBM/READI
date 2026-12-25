@@ -95,6 +95,9 @@ dicom = [
 polars = [
     "polars>=1.0.0",
 ]
+pyspark = [
+    "pyspark>=3.5.0",
+]
 
 [project.scripts]
 readi = "risk_assessment.cli.main:main"
