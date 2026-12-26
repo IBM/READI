@@ -19,6 +19,10 @@
 
 READI is a pip-installable engine that slots into data and ML pipelines: find personal and sensitive information, apply de-identification, and quantify residual privacy risk. It descends from the [IBM Data Privacy Toolkit](https://github.com/IBM/data-privacy-toolkit) lineage and is built for modern compliance workflows (GDPR, HIPAA, EU AI Act) and AI model training pipelines.
 
+<p align="center">
+  <img src="docs/assets/readi-flow.svg" width="920" alt="READI workflow: detect sensitive data, mitigate it, and assess residual risk">
+</p>
+
 ---
 
 ## ⚙️ What it does
@@ -143,8 +147,13 @@ Interactive documentation is served at `http://localhost:8000/docs`.
 
 ## 📚 Documentation & tutorials
 
+<p align="center">
+  <img src="docs/assets/quickstart-preview.png" width="720" alt="Terminal preview of the READI quickstart detecting and masking PII">
+</p>
+
+- **Start here** — [five-minute quickstart](https://github.com/IBM/READI/blob/main/notebooks/example-quickstart.ipynb): detect PII, mask it with Play, and emit a compliance report
+- **Notebook gallery** — [all 18 notebooks](https://ibm.github.io/READI/notebooks/) with required extras, runtime, and network notes
 - **API reference** — hosted at [ibm.github.io/READI](https://ibm.github.io/READI/) (built with mkdocs; run `uv run mkdocs serve` for a local copy after installing the `dev` extras)
-- **Tutorials** — Jupyter notebooks in [`notebooks/`](./notebooks): [unstructured classification](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-data-classification.ipynb), [structured classification](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-classification.ipynb), [unstructured masking](https://github.com/IBM/READI/blob/main/notebooks/example-unstructured-masking.ipynb), [structured masking](https://github.com/IBM/READI/blob/main/notebooks/example-structured-data-masking.ipynb)
 - **Docstrings** — every public module is documented (numpy style)
 
 ### Evaluation

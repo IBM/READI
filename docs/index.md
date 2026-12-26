@@ -10,6 +10,10 @@ Python-based ML pipelines. It augments the
 state-of-the-art detection of personal and sensitive information in
 unstructured documents.
 
+<p align="center">
+  <img src="assets/readi-flow.svg" width="920" alt="READI workflow: detect sensitive data, mitigate it, and assess residual risk">
+</p>
+
 ## Features
 
 - **Advanced PII detection** across structured and unstructured data
@@ -40,9 +44,13 @@ analyzer = READIAnalyzer()
 entities = analyzer.detect("My name is John Doe and my email is john@example.com")
 ```
 
-See the [notebooks](https://github.com/IBM/READI/tree/main/notebooks) for
-complete walkthroughs of classification, masking and anonymization, and the
-[API Reference](api/risk_assessment.md) for the full library surface.
+<p align="center">
+  <img src="assets/quickstart-preview.png" width="720" alt="Terminal preview of the READI quickstart detecting and masking PII">
+</p>
+
+Start with the [five-minute quickstart](https://github.com/IBM/READI/blob/main/notebooks/example-quickstart.ipynb),
+browse the [notebook gallery](notebooks.md) for complete walkthroughs, or see
+the [API Reference](api/risk_assessment.md) for the full library surface.
 
 ## Support
 

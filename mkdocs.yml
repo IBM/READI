@@ -27,6 +27,7 @@ plugins:
 
 nav:
   - Home: index.md
+  - Notebooks: notebooks.md
   - API Reference:
       - risk_assessment: api/risk_assessment.md
       - classification: api/classification.md
