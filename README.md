@@ -55,6 +55,12 @@ For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
 OCR-backed pixel redaction and PS3.15-style header scrubbing. See
 [Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
 
+For domain-specific detectors, `risk_assessment.recognizers` provides a
+custom recognizer SDK with regex, dictionary, checksum and NER adapters,
+context rules, allow/deny lists, confidence calibration, declarative
+JSON/YAML definitions, and Python entry-point discovery. See
+[Recognizers](docs/api/recognizers.md).
+
 For large corpora, `risk_assessment.masking.partition` provides a
 substrate-agnostic contract with ordering, per-partition error handling,
 report aggregation, and pickle-safe worker jobs. See
