@@ -141,6 +141,20 @@ curl -H 'Content-Type: application/json' \
      --data-raw '{"text":"My text with email: john@gmail.com"}'
 ```
 
+Streaming redaction (Server-Sent Events) accepts the text body incrementally
+and emits redacted segments as soon as they are safe, followed by a final
+authoritative report:
+
+```bash
+curl -N -X POST --data-binary @document.txt \
+     'http://localhost:8000/redact_stream?action=redact&trailing_window=256'
+```
+
+`chunk` events carry redacted segments; the final `done` event carries the
+full masked text and detection report. Chunk boundaries never split a
+whitespace-delimited token or an entity that fits within `trailing_window`;
+the `done` event is always authoritative.
+
 Interactive documentation is served at `http://localhost:8000/docs`.
 
 ---

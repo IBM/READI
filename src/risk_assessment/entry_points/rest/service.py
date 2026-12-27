@@ -9,6 +9,7 @@ multiple detection requests run in parallel.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
 from risk_assessment.entry_points.rest.schemas import (
@@ -17,6 +18,14 @@ from risk_assessment.entry_points.rest.schemas import (
     DetectionResponse,
     EntityResponse,
     RedactionResponse,
+    StreamChunkEvent,
+    StreamDoneEvent,
+)
+from risk_assessment.entry_points.rest.streaming import (
+    DEFAULT_TRAILING_WINDOW,
+    DetectedSpan,
+    StreamingRedactor,
+    StreamSegment,
 )
 from risk_assessment.masking.actions import redact_factory, synthetic_substitution_factory, tagging_factory
 
@@ -78,6 +87,93 @@ class AsyncDetectionService:
             masked_text=masked_text,
             entities=detection.entities,
             entity_counts=detection.entity_counts,
+        )
+
+    async def redact_stream(
+        self,
+        chunks: AsyncIterator[str],
+        *,
+        action: str = "redact",
+        trailing_window: int = DEFAULT_TRAILING_WINDOW,
+    ) -> AsyncIterator[tuple[str, str]]:
+        """Redact a stream of text, yielding ``(event, json)`` SSE pairs.
+
+        ``chunk`` events carry redacted segments as soon as they are safe;
+        the final ``done`` event carries the authoritative full redaction
+        and detection report.
+
+        Args:
+            chunks: Async iterator of incoming text chunks.
+            action: Masking action name ("redact", "tag", or "synthetic").
+            trailing_window: Characters held back while entities complete.
+
+        Raises:
+            ValueError: If ``action`` is not a known masking action.
+        """
+        mask_fn = self._actions.get(action)
+        if mask_fn is None:
+            raise ValueError(f"Unknown action: {action}")
+
+        redactor = StreamingRedactor(self._detect_spans, mask_fn, trailing_window=trailing_window)
+
+        async for chunk in chunks:
+            async with self._semaphore:
+                segments = await asyncio.get_event_loop().run_in_executor(None, redactor.feed, chunk)
+            for segment in segments:
+                yield "chunk", self._chunk_event(segment).model_dump_json()
+
+        async with self._semaphore:
+            final_segments = await asyncio.get_event_loop().run_in_executor(None, redactor.finish)
+        for segment in final_segments:
+            yield "chunk", self._chunk_event(segment).model_dump_json()
+
+        entities = [self._span_response(span) for span in redactor.entities]
+        counts: dict[str, int] = {}
+        for entity in entities:
+            counts[entity.entity_type] = counts.get(entity.entity_type, 0) + 1
+        done = StreamDoneEvent(
+            masked_text=redactor.masked_text,
+            entities=entities,
+            entity_counts=dict(sorted(counts.items(), key=lambda item: -item[1])),
+            total=len(entities),
+            chunks=redactor.chunk_count,
+        )
+        yield "done", done.model_dump_json()
+
+    def _detect_spans(self, text: str) -> list[DetectedSpan]:
+        """Run the analyzer and convert entities to stream spans."""
+        return [
+            DetectedSpan(
+                entity_type=entity.entity_type,
+                start=entity.start,
+                end=entity.end,
+                confidence=entity.confidence,
+                sources=tuple(sorted(entity.source)) if entity.source else (),
+                text=text[entity.start : entity.end],
+            )
+            for entity in self._analyzer.detect(text)
+        ]
+
+    def _chunk_event(self, segment: StreamSegment) -> StreamChunkEvent:
+        """Convert a stream segment to its SSE payload."""
+        return StreamChunkEvent(
+            index=segment.index,
+            start=segment.start,
+            end=segment.end,
+            masked_text=segment.masked_text,
+            entities=[self._span_response(span) for span in segment.entities],
+        )
+
+    @staticmethod
+    def _span_response(span: DetectedSpan) -> EntityResponse:
+        """Convert a stream span to the API entity schema."""
+        return EntityResponse(
+            entity_type=span.entity_type,
+            text=span.text,
+            start=span.start,
+            end=span.end,
+            confidence=span.confidence,
+            sources=list(span.sources),
         )
 
     async def batch(self, documents: list[dict[str, str]]) -> BatchResponse:
