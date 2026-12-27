@@ -13,6 +13,7 @@ from risk_assessment.masking.play.cues import (
     JPathCue,
     RegexCue,
     RoleCue,
+    SecretsCue,
     XPathCue,
 )
 from risk_assessment.masking.play.directions import Direction, optional_direction
@@ -32,7 +33,7 @@ from risk_assessment.masking.play.scenes import (
 )
 
 _SCENE_CUES = {
-    "text": {"regex", "role", "detected"},
+    "text": {"regex", "role", "detected", "secrets"},
     "json": {"jpath"},
     "csv": {"cell"},
     "xml": {"xpath"},
@@ -216,6 +217,13 @@ def _compile_cue(
             entity_types=entity_types,
             analyzer=runtime.bindings.get("analyzer"),
         )
+    if cue_type == "secrets":
+        entity_types = spec.get("entity_types")
+        if entity_types is not None and (
+            not isinstance(entity_types, list) or not all(isinstance(value, str) for value in entity_types)
+        ):
+            raise PlayConfigurationError("secrets cue 'entity_types' must be a string list")
+        return SecretsCue(entity_types=entity_types)
     if cue_type in {"jpath", "xpath", "css"}:
         if "expression" not in spec:
             raise PlayConfigurationError(f"{cue_type} cue requires an 'expression'")

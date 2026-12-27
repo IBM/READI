@@ -42,6 +42,7 @@ nav:
       - membership_inference: api/membership_inference.md
       - llm: api/llm.md
       - recognizers: api/recognizers.md
+      - secrets: api/secrets.md
       - metrics: api/metrics.md
       - readi: api/readi.md
       - utility: api/utility.md

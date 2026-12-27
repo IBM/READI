@@ -61,6 +61,12 @@ context rules, allow/deny lists, confidence calibration, declarative
 JSON/YAML definitions, and Python entry-point discovery. See
 [Recognizers](docs/api/recognizers.md).
 
+For source code and configuration, `risk_assessment.secrets` detects cloud
+keys, API tokens, private keys, connection strings and dotenv assignments
+using regex, entropy and validation hooks. Findings can be redacted directly
+or selected in a Play policy with the `secrets` cue. See
+[Secrets](docs/api/secrets.md).
+
 For large corpora, `risk_assessment.masking.partition` provides a
 substrate-agnostic contract with ordering, per-partition error handling,
 report aggregation, and pickle-safe worker jobs. See

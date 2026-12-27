@@ -60,7 +60,7 @@ result when false.
 
 | Scene | Cues | Behaviour |
 | --- | --- | --- |
-| `text` | `regex`, `role`, `detected` | Replaces selected spans |
+| `text` | `regex`, `role`, `detected`, `secrets` | Replaces selected spans |
 | `json` | `jpath` | Replaces selected values, preserving layout |
 | `csv` | `cell` | Replaces selected cells, preserving quoting |
 | `xml` | `xpath` | Replaces element content, including CDATA |
@@ -77,6 +77,11 @@ The `detected` Cue uses a READI analyzer. Pass an analyzer instance through
 `Play.from_dict(..., bindings={"analyzer": analyzer})` in tests or custom
 deployments; otherwise one is constructed lazily from `detection_type`
 (`pii` or `phi`).
+
+The `secrets` Cue uses the built-in secrets detector pack.  It accepts an
+optional `entity_types` list to restrict matches to specific secret types
+(for example `["AWSAccessKeyID", "GitHubToken"]`).  See
+[Secrets](secrets.md).
 
 ## Roles
 

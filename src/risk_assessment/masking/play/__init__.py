@@ -16,6 +16,7 @@ Typical usage::
     )
 """
 
+from risk_assessment.masking.play.cues import SecretsCue
 from risk_assessment.masking.play.directions import Direction
 from risk_assessment.masking.play.disguises import (
     ActionDisguise,
@@ -71,6 +72,7 @@ __all__ = [
     "Role",
     "RoleError",
     "RunContext",
+    "SecretsCue",
     "Selection",
     "Span",
     "StringSetRole",
