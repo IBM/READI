@@ -25,6 +25,8 @@ unstructured documents.
 - **REST API** for remote processing (optional `rest` extra)
 - **LLM ingestion adapters** for LangChain and LlamaIndex that redact before
   embedding (optional `llm` extra)
+- **Custom recognizer SDK** with regex, dictionary, checksum and NER
+  adapters, declarative JSON/YAML definitions, and entry-point discovery
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
 
