@@ -27,6 +27,8 @@ unstructured documents.
   embedding (optional `llm` extra)
 - **Custom recognizer SDK** with regex, dictionary, checksum and NER
   adapters, declarative JSON/YAML definitions, and entry-point discovery
+- **Secrets and credential detection** for source code and configuration
+  data, with regex, entropy and validation hooks
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
 

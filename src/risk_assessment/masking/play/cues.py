@@ -113,6 +113,31 @@ class DetectedCue(Cue):
         return selections
 
 
+class SecretsCue(Cue):
+    """Select secrets and credentials found by the detector pack."""
+
+    def __init__(self, *, entity_types: list[str] | None = None, scanner: Any = None) -> None:
+        self.entity_types = set(entity_types) if entity_types else None
+        if scanner is None:
+            from risk_assessment.secrets import SecretScanner
+
+            scanner = SecretScanner()
+        self._scanner = scanner
+
+    def select(self, payload: str, text: str, context: RunContext) -> list[Selection]:
+        """Scan the text for secrets and select the matching spans."""
+        return [
+            Selection(
+                start=finding.start,
+                end=finding.end,
+                text=finding.text,
+                entity_type=finding.secret_type,
+            )
+            for finding in self._scanner.scan(payload)
+            if self.entity_types is None or finding.secret_type in self.entity_types
+        ]
+
+
 class JPathCue(Cue):
     """Select JSON values with a JSONPath expression."""
 
