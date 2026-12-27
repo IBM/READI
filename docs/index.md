@@ -23,6 +23,8 @@ unstructured documents.
 - **Reversible pseudonymization** with an encrypted vault and audited,
   authorized re-identification
 - **REST API** for remote processing (optional `rest` extra)
+- **LLM ingestion adapters** for LangChain and LlamaIndex that redact before
+  embedding (optional `llm` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
 
@@ -32,9 +34,10 @@ unstructured documents.
 pip install readi-privacy
 ```
 
-Optional extras: `rest` (FastAPI server), `presidio` (Microsoft Presidio
-analyzer integration), `image` (OCR-backed image redaction), and `dicom`
-(DICOM header and pixel redaction).
+Optional extras: `rest` (FastAPI server), `llm` (LangChain/LlamaIndex
+ingestion adapters), `presidio` (Microsoft Presidio analyzer integration),
+`image` (OCR-backed image redaction), and `dicom` (DICOM header and pixel
+redaction).
 
 ## Quick start
 

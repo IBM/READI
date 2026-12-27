@@ -116,6 +116,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | Optional extra | What it adds |
 |-------|-------------|
 | `rest` | FastAPI server for the REST API below |
+| `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
 | `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
@@ -123,6 +124,10 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | `dev` | Development tools (pytest, ruff, ty, …) |
 
 Combine freely: `pip install "readi-privacy[presidio,rest]"`.
+
+The `llm` extra provides a LangChain `DocumentTransformer` and a LlamaIndex
+`NodeParser` that redact documents before they are embedded or written to a
+vector store. See [LLM ingestion](docs/api/llm.md).
 
 ---
 
