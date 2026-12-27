@@ -10,6 +10,7 @@ Endpoints:
 - ``POST /detect_phi``   — detect PHI in text
 - ``POST /detect_pii``   — detect PII in text
 - ``POST /redact``       — detect and mask entities in text
+- ``POST /redact_stream`` — redact a streamed text body (Server-Sent Events)
 - ``POST /batch``        — process multiple documents concurrently
 
 Interactive documentation is served at ``/docs``.
@@ -18,10 +19,15 @@ Interactive documentation is served at ``/docs``.
 from __future__ import annotations
 
 import asyncio
+import codecs
 import os
+from collections.abc import AsyncIterator
 from functools import lru_cache, partial
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
+from starlette.requests import ClientDisconnect
+from starlette.types import Receive, Scope, Send
 
 from risk_assessment.entry_points.rest.play_store import PlayStore
 from risk_assessment.entry_points.rest.schemas import (
@@ -38,6 +44,29 @@ from risk_assessment.entry_points.rest.schemas import (
     RedactionResponse,
 )
 from risk_assessment.entry_points.rest.service import AsyncDetectionService
+from risk_assessment.entry_points.rest.streaming import DEFAULT_TRAILING_WINDOW, MAX_TRAILING_WINDOW
+
+
+class FullDuplexStreamingResponse(StreamingResponse):
+    """Streaming response that lets the body iterator consume the request body.
+
+    On ASGI spec versions below 2.4, Starlette's ``StreamingResponse`` runs a
+    concurrent ``listen_for_disconnect(receive)`` task. For full-duplex
+    endpoints that read the request body while streaming the response, that
+    task steals ``http.request`` messages from ``Request.stream()`` and the
+    upload stalls. This subclass uses the spec >= 2.4 behaviour (stream only)
+    on every server; disconnects are observed by the body iterator through
+    ``Request.stream()`` itself.
+    """
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await self.stream_response(send)
+        except OSError:
+            raise ClientDisconnect() from None
+        if self.background is not None:
+            await self.background()
+
 
 app = FastAPI(
     title="READI — Risk Evaluation and De-Identification",
@@ -82,6 +111,64 @@ async def redact(request: RedactionRequest) -> RedactionResponse:
         raise HTTPException(status_code=400, detail=f"Unknown action: {request.action}")
     service = _get_service("phi")
     return await service.redact(request.text, request.action)
+
+
+@app.post("/redact_stream")
+async def redact_stream(
+    request: Request,
+    action: str = "redact",
+    detection_type: str = "phi",
+    trailing_window: int = DEFAULT_TRAILING_WINDOW,
+) -> StreamingResponse:
+    """Redact a streamed text body, emitting Server-Sent Events.
+
+    The request body is the raw text to redact, sent incrementally (HTTP
+    chunked transfer). Query parameters select the masking ``action``,
+    the ``detection_type`` profile (``phi`` or ``pii``) and the
+    ``trailing_window`` hold-back in characters.
+
+    The response is a ``text/event-stream`` of ``chunk`` events followed by
+    one ``done`` event. Each ``chunk`` carries a redacted segment as soon as
+    it is safe; the ``done`` event carries the authoritative full redaction
+    and detection report. Chunk boundaries never split a token or an entity
+    that fits within ``trailing_window``; longer multi-token entities may be
+    split across ``chunk`` events — the ``done`` event is always authoritative.
+    """
+    if action not in ("redact", "tag", "synthetic"):
+        raise HTTPException(status_code=400, detail=f"Unknown action: {action}")
+    if detection_type not in ("phi", "pii"):
+        raise HTTPException(status_code=400, detail=f"Unknown detection_type: {detection_type}")
+    if not 0 <= trailing_window <= MAX_TRAILING_WINDOW:
+        raise HTTPException(
+            status_code=400,
+            detail=f"trailing_window must be between 0 and {MAX_TRAILING_WINDOW}",
+        )
+
+    service = _get_service(detection_type)
+
+    async def text_chunks() -> AsyncIterator[str]:
+        decoder = codecs.getincrementaldecoder("utf-8")()
+        async for raw in request.stream():
+            text = decoder.decode(raw)
+            if text:
+                yield text
+        tail = decoder.decode(b"", final=True)
+        if tail:
+            yield tail
+
+    async def events() -> AsyncIterator[str]:
+        async for event, payload in service.redact_stream(
+            text_chunks(),
+            action=action,
+            trailing_window=trailing_window,
+        ):
+            yield f"event: {event}\ndata: {payload}\n\n"
+
+    return FullDuplexStreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/batch", response_model=BatchResponse)

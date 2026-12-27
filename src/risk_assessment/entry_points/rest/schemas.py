@@ -89,6 +89,26 @@ class HealthResponse(BaseModel):
     version: str = "1.0"
 
 
+class StreamChunkEvent(BaseModel):
+    """Payload of a ``chunk`` Server-Sent Event from /redact_stream."""
+
+    index: int = Field(..., ge=0, description="Zero-based segment index")
+    start: int = Field(..., ge=0, description="Absolute start offset in the original stream")
+    end: int = Field(..., ge=0, description="Absolute end offset (exclusive)")
+    masked_text: str = Field(..., description="Redacted text for this segment")
+    entities: list[EntityResponse] = Field(..., description="Entities redacted in this segment")
+
+
+class StreamDoneEvent(BaseModel):
+    """Payload of the final ``done`` Server-Sent Event from /redact_stream."""
+
+    masked_text: str = Field(..., description="Authoritative redaction of the full input")
+    entities: list[EntityResponse] = Field(..., description="All redacted entities")
+    entity_counts: dict[str, int] = Field(..., description="Per-type entity counts")
+    total: int = Field(..., ge=0, description="Total number of redacted entities")
+    chunks: int = Field(..., ge=0, description="Number of chunk events emitted")
+
+
 class PlayMaskRequest(BaseModel):
     """Request body for /mask."""
 
