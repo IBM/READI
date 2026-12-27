@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -11,6 +12,7 @@ from risk_assessment.metrics.informationloss import ColumnInformation, ColumnTyp
 from risk_assessment.metrics.uniqueness_estimation import ZayatzEstimatorOptions, zayatz_estimator
 from risk_assessment.reporting.scan import SCHEMA_VERSION
 from risk_assessment.vulnerability.ducc.ducc import Ducc
+from risk_assessment.vulnerability.ipv import IPVReport, ipv_risk
 from risk_assessment.vulnerability.membership_inference import MembershipInferenceReport
 
 
@@ -53,11 +55,13 @@ class RiskReport:
         uniqueness: Population-uniqueness estimate, if computed.
         membership_inference: Model-level membership-inference assessment,
             if computed.
+        ipv: IPV dataset-level identification-risk estimate, if computed.
     """
 
     quasi_identifiers: list[list[str]] = field(default_factory=list)
     uniqueness: UniquenessEstimate | None = None
     membership_inference: MembershipInferenceReport | None = None
+    ipv: IPVReport | None = None
 
     @classmethod
     def from_dataframe(
@@ -65,13 +69,15 @@ class RiskReport:
         data: DataFrame,
         k: int = 5,
         population_size: int | None = None,
+        ipv_quasi_identifiers: Sequence[Any] | None = None,
     ) -> RiskReport:
         """Assess re-identification risk for a dataset.
 
         Runs DUCC quasi-identifier discovery (with the given minimum
-        equivalence-class size ``k``) and, if a population size is provided,
-        the Zayatz population-uniqueness estimator.  Column information is
-        inferred: all columns are treated as potential linking attributes.
+        equivalence-class size ``k``), an IPV identification-risk estimate,
+        and, if a population size is provided, the Zayatz
+        population-uniqueness estimator.  Column information is inferred:
+        all columns are treated as potential linking attributes.
 
         Args:
             data: The dataset to assess.
@@ -79,12 +85,15 @@ class RiskReport:
                 quasi-identifier search.  Defaults to 5.
             population_size: Total population from which the data was drawn.
                 If provided, a Zayatz uniqueness estimate is computed.
+            ipv_quasi_identifiers: Columns for the IPV estimate.  Defaults
+                to every column (full-record uniqueness).
 
         Returns:
             A :class:`RiskReport` with the findings.
         """
         report = cls()
         report.quasi_identifiers = Ducc(k=k).apply(data)
+        report.ipv = ipv_risk(data, quasi_identifiers=ipv_quasi_identifiers, k=k)
         if population_size is not None:
             column_information = [
                 ColumnInformation(column_type=ColumnType.NORMAL, for_linking=True) for _ in data.columns
@@ -116,4 +125,5 @@ class RiskReport:
             "quasi_identifiers": self.quasi_identifiers,
             "uniqueness": self.uniqueness.to_dict() if self.uniqueness else None,
             "membership_inference": self.membership_inference.to_dict() if self.membership_inference else None,
+            "ipv": self.ipv.to_dict() if self.ipv else None,
         }
