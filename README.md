@@ -137,6 +137,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 |-------|-------------|
 | `rest` | FastAPI server for the REST API below |
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
+| `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
 | `security` | Authenticated multi-tenant API with RBAC and vault governance |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
@@ -180,6 +181,11 @@ curl -N -X POST --data-binary @document.txt \
 full masked text and detection report. Chunk boundaries never split a
 whitespace-delimited token or an entity that fits within `trailing_window`;
 the `done` event is always authoritative.
+
+For LLM traffic, the optional `gateway` extra provides an OpenAI-compatible
+privacy gateway: requests are pseudonymized before leaving the trust
+boundary and responses are deanonymized on the way back, including streaming
+responses. See [Privacy gateway](docs/api/gateway.md).
 
 For authenticated multi-tenant deployments, the `security` extra adds
 API-key and JWT/OIDC authentication, role-based authorization, tenant-scoped

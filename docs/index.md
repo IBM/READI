@@ -25,6 +25,8 @@ unstructured documents.
 - **REST API** for remote processing (optional `rest` extra)
 - **LLM ingestion adapters** for LangChain and LlamaIndex that redact before
   embedding (optional `llm` extra)
+- **OpenAI-compatible privacy gateway** with reversible pseudonymization and
+  streaming response handling (optional `gateway` extra)
 - **Custom recognizer SDK** with regex, dictionary, checksum and NER
   adapters, declarative JSON/YAML definitions, and entry-point discovery
 - **Secrets and credential detection** for source code and configuration
