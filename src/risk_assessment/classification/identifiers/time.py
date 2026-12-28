@@ -75,4 +75,5 @@ class InternationalDayOfTheWeek(DictionaryIdentifier):
         super().__init__(
             "DayOfWeek",
             _load_all_day_of_week(),
+            case_sensitive=False,
         )
