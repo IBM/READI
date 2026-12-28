@@ -53,7 +53,7 @@ def _load_all_day_of_week() -> Iterable[str]:
     Returns:
         Iterable of day names in various languages.
     """
-    with (Path(__file__).parent / "data" / "all_day_of_the_week_names.txt").open("r") as input:
+    with (Path(__file__).parent / "data" / "all_day_of_week_names.txt").open("r") as input:
         return {day.strip().casefold() for day in input}
 
 
