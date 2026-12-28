@@ -13,3 +13,12 @@ def test_negative():
     identifier = InternationalDayOfTheWeek()
 
     assert not identifier.is_of_this_type("notaday"), "notaday"
+
+
+def test_case_insensitive():
+    identifier = InternationalDayOfTheWeek()
+
+    assert identifier.is_of_this_type("Monday"), "Monday"
+    assert identifier.is_of_this_type("MONDAY"), "MONDAY"
+    assert identifier.is_of_this_type("Lunes"), "Lunes"
+    assert identifier.is_of_this_type("MONTAG"), "MONTAG"

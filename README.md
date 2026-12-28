@@ -113,7 +113,15 @@ anonymized_df, report = Mondrian(options).anonymize(df, column_information)
 
 ### 3. Assess risk — quantify what remains
 
-Quasi-identifier discovery (DUCC and brute-force search), re-identification and uniqueness estimation, and information-loss metrics that quantify the utility/privacy trade-off of every mitigation — the analysis your DPIA and data-governance reviews need.
+Quasi-identifier discovery (DUCC, FPVI and brute-force search),
+re-identification and uniqueness estimation, and information-loss metrics
+that quantify the utility/privacy trade-off of every mitigation — the
+analysis your DPIA and data-governance reviews need.
+
+For model-level leakage, `risk_assessment.vulnerability.memorization` provides
+synthetic canary insertion and exposure metrics, PII-regurgitation and
+verbatim-extraction probes, per-entity leakage rates, and CI-friendly
+threshold reports. See [Memorization tests](docs/api/memorization.md).
 
 ---
 
@@ -129,6 +137,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 |-------|-------------|
 | `rest` | FastAPI server for the REST API below |
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
+| `security` | Authenticated multi-tenant API with RBAC and vault governance |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
 | `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
@@ -171,6 +180,11 @@ curl -N -X POST --data-binary @document.txt \
 full masked text and detection report. Chunk boundaries never split a
 whitespace-delimited token or an entity that fits within `trailing_window`;
 the `done` event is always authoritative.
+
+For authenticated multi-tenant deployments, the `security` extra adds
+API-key and JWT/OIDC authentication, role-based authorization, tenant-scoped
+policy and vault namespaces, per-tenant rate limits, and audited
+re-identification. See [Authenticated API](docs/api/auth.md).
 
 Interactive documentation is served at `http://localhost:8000/docs`.
 

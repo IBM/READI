@@ -60,6 +60,10 @@ llm = [
   "langchain-core>=0.3,<2",
   "llama-index-core>=0.12,<1",
 ]
+security = [
+  "fastapi>=0.168.4",
+  "pyjwt[crypto]>=2.8",
+]
 presidio = [
   "presidio-analyzer>=2.2.366",
 ]

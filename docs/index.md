@@ -29,8 +29,12 @@ unstructured documents.
   adapters, declarative JSON/YAML definitions, and entry-point discovery
 - **Secrets and credential detection** for source code and configuration
   data, with regex, entropy and validation hooks
+- **Authenticated multi-tenant API** with RBAC, tenant-scoped vaults and
+  policies, rate limits, and audited re-identification (optional `security` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
+- **LLM memorization tests** with synthetic canaries, PII-regurgitation and
+  verbatim-extraction probes, exposure metrics, and CI thresholds
 
 ## Installation
 
