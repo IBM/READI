@@ -118,6 +118,8 @@ class AgeImproved(Identifier):
         compile(r"^at age\s+([0-9]+) and ([0-9]+)$", I | U),
         compile(r"^at age\s+([0-9]+) and ([0-9]+)/[0-9]+$", I | U),
         compile(r"^at the age of ([0-9]+)$", I | U),
+        compile(r"^died at age\s+([0-9]+)$", I | U),
+        compile(r"^died at the age of\s+([0-9]+)$", I | U),
         compile(r"^([0-9]+) year and ([0-9]+) month$", I | U),
         compile(r"^([0-9]+) years and ([0-9]+) months$", I | U),
         compile(r"^([0-9]+) yrs and ([0-9]+) month$", I | U),
