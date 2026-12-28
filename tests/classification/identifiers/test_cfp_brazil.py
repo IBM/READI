@@ -8,6 +8,8 @@ def test_positive():
     assert identifier.is_of_this_type("470.392.165-07"), "470.392.165-07"
     assert identifier.is_of_this_type("470392165-07"), "470392165-07"
     assert identifier.is_of_this_type("47039216507"), "47039216507"
+    assert identifier.is_of_this_type("123.456.789-09"), "123.456.789-09"
+    assert identifier.is_of_this_type("111.444.777-35"), "111.444.777-35"
 
 
 def test_negative():
