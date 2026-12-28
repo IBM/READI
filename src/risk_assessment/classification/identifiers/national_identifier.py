@@ -883,7 +883,8 @@ class USPassport(RegexIdentifierWithSpan):
             "USPassport",
             [
                 re.compile(
-                    r"^(?:passport#|passport #|passportid|passports|passportno|passport no|passportnumber|passport number|passportnumbers|passport numbers)?\s*([a-zA-Z]\d{8})$"
+                    r"^(?:passport\s*#?|passport\s*id|passports|passport\s*no\.?|passport\s*number[s]?)?\s*:?\s*([a-zA-Z]\d{8})$",
+                    re.IGNORECASE,
                 ),
             ],
         )
