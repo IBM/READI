@@ -33,6 +33,8 @@ unstructured documents.
   policies, rate limits, and audited re-identification (optional `security` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
+- **LLM memorization tests** with synthetic canaries, PII-regurgitation and
+  verbatim-extraction probes, exposure metrics, and CI thresholds
 
 ## Installation
 
