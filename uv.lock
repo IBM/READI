@@ -4546,6 +4546,10 @@ dp = [
     { name = "diffprivlib" },
     { name = "scikit-learn" },
 ]
+gateway = [
+    { name = "fastapi" },
+    { name = "httpx" },
+]
 image = [
     { name = "onnxruntime" },
     { name = "pillow" },
@@ -4582,11 +4586,13 @@ requires-dist = [
     { name = "diffprivlib", marker = "extra == 'dp'", specifier = ">=0.6.6" },
     { name = "faker", specifier = ">=40.39.0" },
     { name = "faker", marker = "extra == 'dev'" },
+    { name = "fastapi", marker = "extra == 'gateway'", specifier = ">=0.168.4" },
     { name = "fastapi", marker = "extra == 'rest'", specifier = ">=0.168.4" },
     { name = "fastapi", marker = "extra == 'security'", specifier = ">=0.168.4" },
     { name = "fastparquet", specifier = ">=2026.11.0" },
     { name = "google-re2", specifier = ">=1.1.20261208" },
     { name = "httpx", marker = "extra == 'dev'" },
+    { name = "httpx", marker = "extra == 'gateway'", specifier = ">=0.28" },
     { name = "langchain-core", marker = "extra == 'llm'", specifier = ">=0.3,<2" },
     { name = "llama-index-core", marker = "extra == 'llm'", specifier = ">=0.12,<1" },
     { name = "mecab-python3", specifier = ">=1.0.12" },
@@ -4629,7 +4635,7 @@ requires-dist = [
     { name = "urllib3", specifier = ">=2.8.1" },
     { name = "word2number", specifier = ">=1.1" },
 ]
-provides-extras = ["dev", "dicom", "dp", "image", "llm", "polars", "presidio", "pyspark", "ray", "rest", "security"]
+provides-extras = ["dev", "dicom", "dp", "gateway", "image", "llm", "polars", "presidio", "pyspark", "ray", "rest", "security"]
 
 [[package]]
 name = "referencing"

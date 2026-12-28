@@ -42,6 +42,7 @@ nav:
       - membership_inference: api/membership_inference.md
       - memorization: api/memorization.md
       - llm: api/llm.md
+      - gateway: api/gateway.md
       - recognizers: api/recognizers.md
       - secrets: api/secrets.md
       - security: api/auth.md
