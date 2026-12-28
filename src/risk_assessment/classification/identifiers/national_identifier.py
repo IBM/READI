@@ -111,7 +111,7 @@ class TINGermany(Identifier):
 
     Example:
         >>> identifier = TINGermany()
-        >>> identifier.is_of_this_type("12 345 678 901")
+        >>> identifier.is_of_this_type("12 345 678 903")
         True
     """
 
@@ -155,7 +155,7 @@ class TINGermany(Identifier):
             digits = list(text_wo_punct)
             if self.check_last_digit(digits[:10], digits[10]):
                 repetition_exists = False
-                for i in range(10):
+                for i in range(11):
                     if digits[i] in counts:
                         counts[digits[i]] += 1
                         repetition_exists = True
