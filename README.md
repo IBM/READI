@@ -113,7 +113,15 @@ anonymized_df, report = Mondrian(options).anonymize(df, column_information)
 
 ### 3. Assess risk — quantify what remains
 
-Quasi-identifier discovery (DUCC and brute-force search), re-identification and uniqueness estimation, and information-loss metrics that quantify the utility/privacy trade-off of every mitigation — the analysis your DPIA and data-governance reviews need.
+Quasi-identifier discovery (DUCC, FPVI and brute-force search),
+re-identification and uniqueness estimation, and information-loss metrics
+that quantify the utility/privacy trade-off of every mitigation — the
+analysis your DPIA and data-governance reviews need.
+
+For model-level leakage, `risk_assessment.vulnerability.memorization` provides
+synthetic canary insertion and exposure metrics, PII-regurgitation and
+verbatim-extraction probes, per-entity leakage rates, and CI-friendly
+threshold reports. See [Memorization tests](docs/api/memorization.md).
 
 ---
 
