@@ -75,7 +75,7 @@ class NIRFrance(Identifier):
 
     Example:
         >>> identifier = NIRFrance()
-        >>> identifier.is_of_this_type("1 85 02 75 116 001 42")
+        >>> identifier.is_of_this_type("2 55 08 14 168 025 38")
         True
     """
 
@@ -98,7 +98,7 @@ class NIRFrance(Identifier):
             text_wo_punct = re.sub("[ ]", "", text)
             text_wo_letters = re.sub("2A", "18", text_wo_punct)
             text_wo_letters = re.sub("2B", "19", text_wo_letters)
-            check_digit = int(text_wo_letters[:13]) % 97
+            check_digit = 97 - int(text_wo_letters[:13]) % 97
             if check_digit == int(text_wo_letters[13:]):
                 return True
         return False
