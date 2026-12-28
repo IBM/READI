@@ -95,16 +95,47 @@ jobs:
 
       - name: Download spaCy models
         run: |
-          uv run python -m spacy download en_core_web_sm
-          uv run python -m spacy download ja_core_news_sm
-          uv run python -m spacy download xx_ent_wiki_sm
+          set -e
+          retry() {
+            local description="$1"
+            shift
+            for attempt in 1 2 3 4 5; do
+              if "$@"; then
+                return 0
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed: ${description} after ${attempt} attempts" >&2
+                return 1
+              fi
+              sleep $((attempt * 10))
+            done
+          }
+          retry "spaCy en_core_web_sm" uv run python -m spacy download en_core_web_sm
+          retry "spaCy en_core_web_trf" uv run python -m spacy download en_core_web_trf
+          retry "spaCy ja_core_news_sm" uv run python -m spacy download ja_core_news_sm
+          retry "spaCy xx_ent_wiki_sm" uv run python -m spacy download xx_ent_wiki_sm
 
       - name: Download NLTK data
         run: |
-          uv run python -m nltk.downloader punkt
-          uv run python -m nltk.downloader averaged_perceptron_tagger
-          uv run python -m nltk.downloader maxent_ne_chunker
-          uv run python -m nltk.downloader words
+          set -e
+          retry() {
+            local description="$1"
+            shift
+            for attempt in 1 2 3 4 5; do
+              if "$@"; then
+                return 0
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed: ${description} after ${attempt} attempts" >&2
+                return 1
+              fi
+              sleep $((attempt * 10))
+            done
+          }
+          retry "NLTK punkt" uv run python -m nltk.downloader punkt
+          retry "NLTK averaged_perceptron_tagger" uv run python -m nltk.downloader averaged_perceptron_tagger
+          retry "NLTK maxent_ne_chunker" uv run python -m nltk.downloader maxent_ne_chunker
+          retry "NLTK words" uv run python -m nltk.downloader words
 
       - name: Run tests
         # Coverage runs only on the ubuntu 3.11 job: pyproject's pytest addopts no
