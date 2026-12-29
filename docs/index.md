@@ -31,6 +31,9 @@ unstructured documents.
   adapters, declarative JSON/YAML definitions, and entry-point discovery
 - **Secrets and credential detection** for source code and configuration
   data, with regex, entropy and validation hooks
+- **Database and warehouse PII discovery** with metadata and sampled-value
+  classification, incremental scans, and DataHub/Amundsen tag export
+  (optional `discovery` extra)
 - **Authenticated multi-tenant API** with RBAC, tenant-scoped vaults and
   policies, rate limits, and audited re-identification (optional `security` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
@@ -46,8 +49,8 @@ pip install readi-privacy
 
 Optional extras: `rest` (FastAPI server), `llm` (LangChain/LlamaIndex
 ingestion adapters), `presidio` (Microsoft Presidio analyzer integration),
-`image` (OCR-backed image redaction), and `dicom` (DICOM header and pixel
-redaction).
+`image` (OCR-backed image redaction), `dicom` (DICOM header and pixel
+redaction), and `discovery` (SQLAlchemy database/warehouse PII discovery).
 
 ## Quick start
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -91,6 +92,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="Population size for uniqueness estimation (enables risk report)",
     )
 
+    discover = subparsers.add_parser(
+        "discover",
+        help="Discover PII/PHI in databases and warehouses",
+    )
+    discover.add_argument(
+        "--url",
+        default=None,
+        help="SQLAlchemy database URL (defaults to READI_DATABASE_URL)",
+    )
+    discover.add_argument("--sample-size", type=int, default=100, help="Rows sampled per table")
+    discover.add_argument(
+        "--sample-threshold",
+        type=float,
+        default=0.1,
+        help="Minimum fraction of sampled values matching a PII type",
+    )
+    discover.add_argument("--include-schema", action="append", default=[], help="Schema pattern to include")
+    discover.add_argument("--exclude-schema", action="append", default=[], help="Schema pattern to exclude")
+    discover.add_argument("--include-table", action="append", default=[], help="Table pattern to include")
+    discover.add_argument("--exclude-table", action="append", default=[], help="Table pattern to exclude")
+    discover.add_argument(
+        "--metadata-only",
+        action="store_true",
+        help="Classify column names without reading table rows",
+    )
+    discover.add_argument(
+        "--rescan",
+        action="store_true",
+        help="Ignore incremental state and re-sample every column",
+    )
+    discover.add_argument("--state", type=Path, default=None, help="Incremental scan state file")
+    discover.add_argument("--platform", default=None, help="DataHub platform name (defaults to dialect)")
+    discover.add_argument("--environment", default="PROD", help="DataHub environment tag")
+    discover.add_argument("--datahub-tags", type=Path, default=None, help="Write DataHub tags JSON")
+    discover.add_argument("--amundsen-tags", type=Path, default=None, help="Write Amundsen tags JSON")
+    discover.add_argument("-o", "--output", type=Path, default=None, help="Report JSON path (default: stdout)")
+
     return parser
 
 
@@ -115,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_report(args)
         if args.command == "play":
             return _cmd_play(args)
+        if args.command == "discover":
+            return _cmd_discover(args)
     except Exception as e:
         print(f"readi: error: {e}", file=sys.stderr)
         return 1
@@ -173,6 +213,44 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_discover(args: argparse.Namespace) -> int:
+    """Handle the ``readi discover`` subcommand."""
+    from risk_assessment.discovery import (
+        DatabaseScanner,
+        ScanConfig,
+        to_amundsen_tags,
+        to_datahub_tags,
+    )
+
+    url = args.url or os.environ.get("READI_DATABASE_URL")
+    if not url:
+        print("readi: --url or READI_DATABASE_URL is required", file=sys.stderr)
+        return 1
+
+    config = ScanConfig(
+        sample_size=args.sample_size,
+        sample_threshold=args.sample_threshold,
+        include_schemas=tuple(args.include_schema),
+        exclude_schemas=tuple(args.exclude_schema),
+        include_tables=tuple(args.include_table),
+        exclude_tables=tuple(args.exclude_table),
+        metadata_only=args.metadata_only,
+        rescan=args.rescan,
+        state_path=args.state,
+    )
+    report = DatabaseScanner(url, config).scan()
+    _write_json(report.to_dict(), args.output)
+
+    if args.datahub_tags is not None:
+        _write_json(
+            to_datahub_tags(report, platform=args.platform, environment=args.environment),
+            args.datahub_tags,
+        )
+    if args.amundsen_tags is not None:
+        _write_json(to_amundsen_tags(report), args.amundsen_tags)
+    return 0
+
+
 def _cmd_play(args: argparse.Namespace) -> int:
     """Handle the ``readi play`` subcommands."""
     from risk_assessment.masking.play import DisguiseRegistry, Play, PlayError
@@ -197,7 +275,7 @@ def _cmd_play(args: argparse.Namespace) -> int:
     return 1
 
 
-def _write_json(data: dict, output: Path | None) -> None:
+def _write_json(data: object, output: Path | None) -> None:
     """Write JSON to a file or stdout."""
     text = json.dumps(data, indent=2, default=str)
     if output is not None:

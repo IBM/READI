@@ -45,6 +45,7 @@ nav:
       - gateway: api/gateway.md
       - recognizers: api/recognizers.md
       - secrets: api/secrets.md
+      - discovery: api/discovery.md
       - security: api/auth.md
       - metrics: api/metrics.md
       - readi: api/readi.md
