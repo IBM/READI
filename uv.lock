@@ -4574,6 +4574,9 @@ ray = [
 rest = [
     { name = "fastapi" },
 ]
+review = [
+    { name = "fastapi" },
+]
 security = [
     { name = "fastapi" },
     { name = "pyjwt", extra = ["crypto"] },
@@ -4588,6 +4591,7 @@ requires-dist = [
     { name = "faker", marker = "extra == 'dev'" },
     { name = "fastapi", marker = "extra == 'gateway'", specifier = ">=0.168.4" },
     { name = "fastapi", marker = "extra == 'rest'", specifier = ">=0.168.4" },
+    { name = "fastapi", marker = "extra == 'review'", specifier = ">=0.168.4" },
     { name = "fastapi", marker = "extra == 'security'", specifier = ">=0.168.4" },
     { name = "fastparquet", specifier = ">=2026.11.0" },
     { name = "google-re2", specifier = ">=1.1.20261208" },
@@ -4635,7 +4639,7 @@ requires-dist = [
     { name = "urllib3", specifier = ">=2.8.1" },
     { name = "word2number", specifier = ">=1.1" },
 ]
-provides-extras = ["dev", "dicom", "dp", "gateway", "image", "llm", "polars", "presidio", "pyspark", "ray", "rest", "security"]
+provides-extras = ["dev", "dicom", "dp", "gateway", "image", "llm", "polars", "presidio", "pyspark", "ray", "rest", "review", "security"]
 
 [[package]]
 name = "referencing"

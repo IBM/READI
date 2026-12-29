@@ -139,6 +139,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
 | `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
 | `security` | Authenticated multi-tenant API with RBAC and vault governance |
+| `review` | Human review queue and adjudication API for detections |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
 | `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
@@ -191,6 +192,11 @@ For authenticated multi-tenant deployments, the `security` extra adds
 API-key and JWT/OIDC authentication, role-based authorization, tenant-scoped
 policy and vault namespaces, per-tenant rate limits, and audited
 re-identification. See [Authenticated API](docs/api/auth.md).
+
+For human-in-the-loop review, the `review` extra provides a queue API for
+low-confidence or high-impact detections, with immutable adjudication history
+and training-example export for custom recognizers. See
+[Review queue](docs/api/review.md).
 
 Interactive documentation is served at `http://localhost:8000/docs`.
 

@@ -33,6 +33,8 @@ unstructured documents.
   data, with regex, entropy and validation hooks
 - **Authenticated multi-tenant API** with RBAC, tenant-scoped vaults and
   policies, rate limits, and audited re-identification (optional `security` extra)
+- **Human review and active-learning loop** for detections, with immutable
+  adjudication history and training-example export (optional `review` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
 - **LLM memorization tests** with synthetic canaries, PII-regurgitation and

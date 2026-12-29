@@ -68,6 +68,9 @@ security = [
   "fastapi>=0.168.4",
   "pyjwt[crypto]>=2.8",
 ]
+review = [
+  "fastapi>=0.168.4",
+]
 presidio = [
   "presidio-analyzer>=2.2.366",
 ]
