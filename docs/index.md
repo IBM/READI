@@ -35,6 +35,8 @@ unstructured documents.
   policies, rate limits, and audited re-identification (optional `security` extra)
 - **Human review and active-learning loop** for detections, with immutable
   adjudication history and training-example export (optional `review` extra)
+- **Document and multimodal ingestion** with PDF, Office and email
+  extraction and structure-preserving redaction (optional `documents` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
 - **LLM memorization tests** with synthetic canaries, PII-regurgitation and
