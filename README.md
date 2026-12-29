@@ -55,6 +55,11 @@ For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
 OCR-backed pixel redaction and PS3.15-style header scrubbing. See
 [Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
 
+For documents, the `documents` extra extracts PDF, DOCX, PPTX, XLSX and EML
+files and writes structure-preserving redacted copies, with optional
+embedded-image OCR redaction. See
+[Document ingestion](docs/api/ingestion.md).
+
 For domain-specific detectors, `risk_assessment.recognizers` provides a
 custom recognizer SDK with regex, dictionary, checksum and NER adapters,
 context rules, allow/deny lists, confidence calibration, declarative
@@ -140,6 +145,7 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
 | `security` | Authenticated multi-tenant API with RBAC and vault governance |
 | `review` | Human review queue and adjudication API for detections |
+| `documents` | PDF, Office and email extraction with structure-preserving redaction |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
 | `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
