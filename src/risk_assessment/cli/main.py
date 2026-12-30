@@ -129,6 +129,36 @@ def build_parser() -> argparse.ArgumentParser:
     discover.add_argument("--amundsen-tags", type=Path, default=None, help="Write Amundsen tags JSON")
     discover.add_argument("-o", "--output", type=Path, default=None, help="Report JSON path (default: stdout)")
 
+    ingest = subparsers.add_parser("ingest", help="Redact PII/PHI in PDF, Office, email and text documents")
+    ingest_subparsers = ingest.add_subparsers(dest="ingest_command", required=True)
+    ingest_redact = ingest_subparsers.add_parser("redact", help="Redact a document or directory")
+    ingest_redact.add_argument("path", type=Path, help="File or directory to redact")
+    ingest_redact.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Output file or directory (defaults to <name>.redacted<suffix>)",
+    )
+    ingest_redact.add_argument(
+        "-t",
+        "--detection-type",
+        choices=["phi", "pii"],
+        default="phi",
+        help="Detection type: phi (default) or pii",
+    )
+    ingest_redact.add_argument(
+        "--action",
+        choices=["redact", "tag", "synthetic"],
+        default="redact",
+        help="Masking action (default: redact)",
+    )
+    ingest_redact.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit a JSON report to stdout",
+    )
+
     return parser
 
 
@@ -155,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_play(args)
         if args.command == "discover":
             return _cmd_discover(args)
+        if args.command == "ingest":
+            return _cmd_ingest(args)
     except Exception as e:
         print(f"readi: error: {e}", file=sys.stderr)
         return 1
@@ -249,6 +281,30 @@ def _cmd_discover(args: argparse.Namespace) -> int:
     if args.amundsen_tags is not None:
         _write_json(to_amundsen_tags(report), args.amundsen_tags)
     return 0
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    """Handle the ``readi ingest redact`` subcommand."""
+    from risk_assessment.ingestion.batch import redact_path
+    from risk_assessment.ingestion.redactor import AnalyzerDetector
+
+    if args.ingest_command != "redact":
+        return 1
+
+    result = redact_path(
+        args.path,
+        args.output,
+        detector=AnalyzerDetector(args.detection_type),
+        action=args.action,
+    )
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        for document in result.documents:
+            print(f"readi: redacted {document.source} -> {document.output_path}")
+        for error in result.errors:
+            print(f"readi: {error.path}: {error.error}", file=sys.stderr)
+    return 1 if result.errors else 0
 
 
 def _cmd_play(args: argparse.Namespace) -> int:

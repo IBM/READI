@@ -55,6 +55,11 @@ For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
 OCR-backed pixel redaction and PS3.15-style header scrubbing. See
 [Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
 
+For documents, the `documents` extra extracts PDF, DOCX, PPTX, XLSX and EML
+files and writes structure-preserving redacted copies, with optional
+embedded-image OCR redaction. See
+[Document ingestion](docs/api/ingestion.md).
+
 For domain-specific detectors, `risk_assessment.recognizers` provides a
 custom recognizer SDK with regex, dictionary, checksum and NER adapters,
 context rules, allow/deny lists, confidence calibration, declarative
@@ -144,6 +149,8 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
 | `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
 | `security` | Authenticated multi-tenant API with RBAC and vault governance |
+| `review` | Human review queue and adjudication API for detections |
+| `documents` | PDF, Office and email extraction with structure-preserving redaction |
 | `presidio` | Microsoft Presidio analyzer integration |
 | `discovery` | SQLAlchemy database/warehouse PII discovery with DataHub/Amundsen export |
 | `discovery-postgres` / `discovery-mysql` | Discovery with the PostgreSQL / MySQL driver |
@@ -199,6 +206,11 @@ For authenticated multi-tenant deployments, the `security` extra adds
 API-key and JWT/OIDC authentication, role-based authorization, tenant-scoped
 policy and vault namespaces, per-tenant rate limits, and audited
 re-identification. See [Authenticated API](docs/api/auth.md).
+
+For human-in-the-loop review, the `review` extra provides a queue API for
+low-confidence or high-impact detections, with immutable adjudication history
+and training-example export for custom recognizers. See
+[Review queue](docs/api/review.md).
 
 Interactive documentation is served at `http://localhost:8000/docs`.
 
