@@ -19,7 +19,6 @@ from risk_assessment.ingestion import (
     redact_file,
     redact_path,
 )
-from risk_assessment.ingestion.redactor import DocumentRedactor
 
 
 class StubDetector:
