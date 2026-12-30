@@ -18,7 +18,6 @@ from risk_assessment.discovery.state import ColumnState, ScanState, TableState, 
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection, Engine
-    from sqlalchemy.sql.schema import MetaData
 
 _SYSTEM_SCHEMAS = frozenset(
     {
