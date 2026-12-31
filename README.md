@@ -145,6 +145,10 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 
 | Optional extra | What it adds |
 |-------|-------------|
+| `hf` | HuggingFace `transformers` and `torch` entity extractors & tokenizers |
+| `spacy` | spaCy entity extractor, POS tagger, and tokenizer |
+| `japanese` | MeCab + UniDic morphological tokenizer for Japanese text |
+| `nlp` | All optional NLP/ML backends (`hf`, `spacy`, `japanese`) |
 | `rest` | FastAPI server for the REST API below |
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
 | `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
