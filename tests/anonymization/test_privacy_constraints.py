@@ -12,6 +12,7 @@ from risk_assessment.anonymization import (
     EntropyLDiversity,
     KAnonymity,
     RecursiveCLDiversity,
+    StratifiedLDiversity,
     TCloseness,
 )
 from risk_assessment.anonymization.mondrian import Mondrian, MondrianOptions
@@ -537,6 +538,103 @@ def test_delta_disclosure_mondrian_integration():
     assert report.anonymized
     assert len(anonymized) == len(dataset)
     assert constraint.total_count == len(dataset)
+
+    for _, partition in anonymized.groupby("age"):
+        assert constraint.check(partition, column_information)
+
+
+def test_stratified_ldiversity_validation():
+    with pytest.raises(ValueError, match="l-diversity"):
+        StratifiedLDiversity(KAnonymity(2))  # ty: ignore[invalid-argument-type]
+
+
+def test_stratified_ldiversity_blocks_cross_attribute_inference():
+    # Machanavajjhala et al., Section 4.3: the block is 3-diverse in S and
+    # in V separately, but S != s1 forces V = v3.
+    column_information = [
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+    dataset = DataFrame(
+        {
+            "S": ["s1", "s1", "s2", "s3"],
+            "V": ["v1", "v2", "v3", "v3"],
+        }
+    )
+
+    assert DistinctLDiversity(3).check(dataset, column_information)
+    assert not StratifiedLDiversity(DistinctLDiversity(3)).check(dataset, column_information)
+
+
+def test_stratified_ldiversity_passes_when_each_stratum_is_diverse():
+    column_information = [
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+    dataset = DataFrame(
+        {
+            "S": ["s1", "s1", "s2", "s2"],
+            "V": ["v1", "v2", "v1", "v2"],
+        }
+    )
+
+    assert StratifiedLDiversity(DistinctLDiversity(2)).check(dataset, column_information)
+
+
+def test_stratified_ldiversity_with_one_sensitive_column_matches_base():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    base = DistinctLDiversity(2)
+    stratified = StratifiedLDiversity(base)
+
+    for values in (["a", "b"], ["a", "a"], ["a", "b", "c"]):
+        dataset = DataFrame({"value": values})
+        assert stratified.check(dataset, column_information) == base.check(dataset, column_information)
+
+
+def test_stratified_ldiversity_without_sensitive_column_is_vacuously_true():
+    column_information = [ColumnInformation(ColumnType.QUASI, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"zip": ["1", "2"]})
+
+    assert StratifiedLDiversity(DistinctLDiversity(2)).check(dataset, column_information)
+
+
+def test_stratified_ldiversity_supports_entropy_and_recursive_variants():
+    column_information = [
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+    dataset = DataFrame(
+        {
+            "S": ["s1", "s1", "s2", "s2"],
+            "V": ["v1", "v2", "v1", "v2"],
+        }
+    )
+
+    assert StratifiedLDiversity(EntropyLDiversity(2)).check(dataset, column_information)
+    assert StratifiedLDiversity(RecursiveCLDiversity(c=2, l=2)).check(dataset, column_information)
+
+
+def test_stratified_ldiversity_mondrian_integration():
+    dataset = DataFrame(
+        {
+            "age": [20, 21, 22, 23, 24, 25, 26, 27, 40, 41, 42, 43, 44, 45, 46, 47],
+            "disease": list("abababababababab"),
+            "outcome": list("xxyyxxyyxxyyxxyy"),
+        }
+    )
+    column_information = [
+        ColumnInformation(ColumnType.QUASI, ColumnClass.NUMERIC, range=NumericalRange(dataset["age"])),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+
+    constraint = StratifiedLDiversity(DistinctLDiversity(2))
+    mondrian = Mondrian(MondrianOptions([KAnonymity(4), constraint]))
+
+    anonymized, report = mondrian.anonymize(dataset, column_information)
+
+    assert report.anonymized
+    assert len(anonymized) == len(dataset)
 
     for _, partition in anonymized.groupby("age"):
         assert constraint.check(partition, column_information)
