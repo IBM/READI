@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from pandas import DataFrame
 
-from risk_assessment.anonymization import AnonymizationReport, KAnonymity
+from risk_assessment.anonymization import AnonymizationReport, KAnonymity, TCloseness
 from risk_assessment.anonymization.mondrian import (
     Interval,
     Mondrian,
@@ -46,6 +46,32 @@ def test_mondrian_numerical():
     assert len(anonymized) == len(dataset)
 
     assert report is not None
+
+
+def test_mondrian_tcloseness():
+    dataset = DataFrame(
+        {
+            "age": [20, 21, 22, 23, 40, 41, 42, 43],
+            "disease": list("abababab"),
+        }
+    )
+
+    column_information = [
+        ColumnInformation(ColumnType.QUASI, ColumnClass.NUMERIC, range=NumericalRange(dataset["age"])),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+
+    tcloseness = TCloseness(0.5)
+    mondrian = Mondrian(MondrianOptions([KAnonymity(2), tcloseness]))
+
+    anonymized, report = mondrian.anonymize(dataset, column_information)
+
+    assert report.anonymized
+    assert len(anonymized) == len(dataset)
+    assert tcloseness.total_count == len(dataset)
+
+    for _, partition in anonymized.groupby("age"):
+        assert tcloseness.check(partition, column_information)
 
 
 def test_mondrian_numerical_hole():

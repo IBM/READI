@@ -8,6 +8,14 @@ from risk_assessment.metrics.informationloss import ColumnClass, ColumnInformati
 from risk_assessment.utility import extract_histograms
 
 
+def test_privacy_constraint_initialize_is_noop_by_default():
+    constraint = KAnonymity(2)
+    dataset = DataFrame(data=[[1], [1]])
+    column_information = [ColumnInformation(ColumnType.QUASI)]
+
+    assert constraint.initialize(dataset, column_information) is None
+
+
 def test_kanonymity():
     column_information = [
         ColumnInformation(ColumnType.QUASI),

@@ -15,7 +15,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from risk_assessment.anonymization import DistinctLDiversity, KAnonymity
+from risk_assessment.anonymization import DistinctLDiversity, KAnonymity, TCloseness
 from risk_assessment.anonymization.flash import (
     Flash,
     FlashLattice,
@@ -378,6 +378,41 @@ def test_flash_k_anonymity_and_l_diversity():
     assert report.anonymized
     assert report.suppression_rate <= 20.0
     assert len(anonymized) >= 0.8 * len(df)
+
+
+def test_flash_tcloseness():
+    col_info = [
+        ColumnInformation(ColumnType.QUASI, ColumnClass.CATEGORICAL, hierarchy=_date_hierarchy()),
+        ColumnInformation(ColumnType.QUASI, ColumnClass.CATEGORICAL, hierarchy=_gender_hierarchy()),
+        ColumnInformation(ColumnType.QUASI, ColumnClass.CATEGORICAL, hierarchy=_age_hierarchy()),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+    rows = [
+        "01/01/2008,M,18,Cancer",
+        "01/01/2008,M,18,Cancer",
+        "01/01/2008,M,18,HIV",
+        "01/01/2008,M,13,HIV",
+        "01/01/2008,M,19,HIV",
+        "02/01/2008,F,18,Pneumonia",
+        "02/01/2008,F,22,Pneumonia",
+        "02/01/2008,F,23,Pneumonia",
+        "02/01/2008,F,21,Flu",
+        "01/01/2008,M,22,Flu",
+    ]
+    df = pd.DataFrame([r.split(",") for r in rows])
+    df.rename(columns={i: f"col_{i}" for i in range(4)}, inplace=True)
+
+    tcloseness = TCloseness(0.2)
+    flash = Flash(FlashOptions([KAnonymity(3), tcloseness], suppression=20.0))
+    anonymized, report = flash.anonymize(df, col_info)
+
+    assert report.anonymized
+    assert len(anonymized) == len(df)
+    assert tcloseness.total_count == len(df)
+
+    quasi_cols = [df.columns[i] for i, c in enumerate(col_info) if c.column_type == ColumnType.QUASI]
+    for _, partition in anonymized.groupby(quasi_cols):
+        assert tcloseness.check(partition, col_info)
 
 
 def test_flash_single_quasi_column():
