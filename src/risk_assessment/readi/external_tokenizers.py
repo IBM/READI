@@ -1,11 +1,28 @@
-from spacy.lang.en import English
-from spacy.language import Language
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from risk_assessment.readi.text_tokenizer import BaseTokenizer
 
+if TYPE_CHECKING:
+    from spacy.language import Language
+else:
+    Language = Any
+
+try:
+    from spacy.lang.en import English
+except ImportError:
+    English = None  # type: ignore[assignment,misc]
+
 
 class SpacyTokenizer(BaseTokenizer):
-    def __init__(self, lang: type[Language] = English) -> None:
+    def __init__(self, lang: type[Language] | None = None) -> None:
+        if lang is None:
+            if English is None:
+                raise ImportError(
+                    "spaCy is required for SpacyTokenizer. Install with: pip install 'readi-privacy[spacy]'"
+                )
+            lang = English
         self.lang = lang
         self.tokenizer = self.lang().tokenizer
 

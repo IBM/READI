@@ -113,10 +113,16 @@ class READIAnalyzer:
                 ENTITY_EXTRACTORS,
             )
         elif detection_type is READIAnalyzer.DetectionType.PII:
-            from risk_assessment.readi.defaults_pii import (
-                AGGREGATOR_CONFIGURATION,
-                ENTITY_EXTRACTORS,
-            )
+            try:
+                from risk_assessment.readi.defaults_pii import (
+                    AGGREGATOR_CONFIGURATION,
+                    ENTITY_EXTRACTORS,
+                )
+            except ImportError as exc:
+                raise ImportError(
+                    "DetectionType.PII requires spaCy. Install with: pip install 'readi-privacy[spacy]' "
+                    "(or use DetectionType.PII_NO_MODEL for model-free PII detection)."
+                ) from exc
         elif detection_type is READIAnalyzer.DetectionType.PII_NO_MODEL:
             from risk_assessment.readi.defaults_pii_no_model import (
                 AGGREGATOR_CONFIGURATION,
