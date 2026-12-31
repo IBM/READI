@@ -524,6 +524,16 @@ class RecursiveCLDiversity(PrivacyConstraint):
     frequent value may be once the l - 1 next most frequent values are
     accounted for.
 
+    When ``positive_disclosure_values`` is non-empty, this implements the
+    positive-disclosure variant from Definition 4.3 of the same paper.
+    Values in that set (for example ``"healthy"``) may be disclosed
+    positively. If the most frequent value outside the set has rank y,
+    the partition must satisfy one of:
+
+        y <= l - 1 and r_y < c * (r_l + r_{l+1} + ... + r_m)
+        y >  l - 1 and r_y < c * (r_{l-1} + ... + r_{y-1})
+                              + c * (r_{y+1} + ... + r_m)
+
     Each sensitive column is checked independently. A partition with no
     sensitive column satisfies the constraint vacuously.
 
@@ -535,16 +545,21 @@ class RecursiveCLDiversity(PrivacyConstraint):
     Attributes:
         c: Positive constant bounding the dominance of the most frequent value.
         l: Number of well-represented values required; must be at least 1.
+        positive_disclosure_values: Sensitive values for which positive
+            disclosure is allowed. Empty by default.
     """
 
     c: float
     l: int  # noqa: E741
+    positive_disclosure_values: frozenset[Any] = field(default=frozenset())
 
     def __post_init__(self) -> None:
         if self.c <= 0:
             raise ValueError("c must be positive")
         if self.l < 1:
             raise ValueError("l must be at least 1")
+
+        self.positive_disclosure_values = frozenset(self.positive_disclosure_values)
 
     def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
         for index, c_i in enumerate(column_information):
@@ -562,13 +577,30 @@ class RecursiveCLDiversity(PrivacyConstraint):
 
         frequencies = values.value_counts()
 
-        if len(frequencies) < self.l:
+        if frequencies.empty:
             return False
 
-        most_frequent = frequencies.iloc[0]
-        remaining = frequencies.iloc[self.l - 1 :].sum()
+        y = next(
+            (
+                rank
+                for rank, value in enumerate(frequencies.index, start=1)
+                if value not in self.positive_disclosure_values
+            ),
+            None,
+        )
 
-        return bool(most_frequent < self.c * remaining)
+        if y is None:
+            return True
+
+        r_y = frequencies.iloc[y - 1]
+
+        if y <= self.l - 1:
+            return bool(r_y < self.c * frequencies.iloc[self.l - 1 :].sum())
+
+        more_frequent = frequencies.iloc[self.l - 2 : y - 1].sum()
+        less_frequent = frequencies.iloc[y:].sum()
+
+        return bool(r_y < self.c * more_frequent + self.c * less_frequent)
 
 
 @dataclass

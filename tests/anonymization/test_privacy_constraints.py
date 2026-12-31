@@ -739,3 +739,95 @@ def test_tcloseness_hierarchical_mondrian_integration():
 
     for _, partition in anonymized.groupby("age"):
         assert constraint.check(partition, column_information)
+
+
+def test_positive_disclosure_values_are_stored_as_frozenset():
+    constraint = RecursiveCLDiversity(c=2, l=2, positive_disclosure_values=["healthy"])  # ty: ignore[invalid-argument-type]
+
+    assert constraint.positive_disclosure_values == frozenset({"healthy"})
+
+
+def test_positive_disclosure_allows_whitelisted_value_to_dominate():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"condition": ["healthy"] * 100 + ["cancer"] * 5 + ["diabetes"] * 3 + ["flu"] * 2})
+
+    assert not RecursiveCLDiversity(c=2, l=3).check(dataset, column_information)
+    assert RecursiveCLDiversity(c=2, l=3, positive_disclosure_values=frozenset({"healthy"})).check(
+        dataset, column_information
+    )
+
+
+def test_positive_disclosure_rejects_dominant_non_whitelisted_value():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"condition": ["healthy"] * 100 + ["cancer"] * 20 + ["diabetes"] * 3 + ["flu"] * 2})
+
+    constraint = RecursiveCLDiversity(c=2, l=3, positive_disclosure_values=frozenset({"healthy"}))
+
+    assert not constraint.check(dataset, column_information)
+
+
+def test_positive_disclosure_second_condition():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    # y = 2 > l - 1 = 1: the top value is whitelisted, so the runner-up
+    # must not dominate the values below it.
+    dataset = DataFrame({"condition": ["healthy"] * 10 + ["cancer"] * 9})
+
+    assert not RecursiveCLDiversity(c=0.5, l=2, positive_disclosure_values=frozenset({"healthy"})).check(
+        dataset, column_information
+    )
+    assert RecursiveCLDiversity(c=2, l=2, positive_disclosure_values=frozenset({"healthy"})).check(
+        dataset, column_information
+    )
+
+
+def test_positive_disclosure_second_condition_passes_with_support():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"condition": ["healthy"] * 10 + ["cancer"] * 4 + ["diabetes"] * 4 + ["flu"] * 4})
+
+    constraint = RecursiveCLDiversity(c=0.5, l=2, positive_disclosure_values=frozenset({"healthy"}))
+
+    # r_y = 4 < 0.5 * r_1 + 0.5 * (r_3 + r_4) = 0.5 * 10 + 0.5 * 8 = 9
+    assert constraint.check(dataset, column_information)
+
+
+def test_positive_disclosure_all_values_whitelisted_is_satisfied():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"condition": ["a", "b"]})
+
+    constraint = RecursiveCLDiversity(c=2, l=2, positive_disclosure_values=frozenset({"a", "b"}))
+
+    assert constraint.check(dataset, column_information)
+
+
+def test_positive_disclosure_empty_set_matches_standard():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    standard = RecursiveCLDiversity(c=2, l=2)
+    with_empty_set = RecursiveCLDiversity(c=2, l=2, positive_disclosure_values=frozenset())
+
+    for values in (["a", "b"], ["a", "a"], ["a", "b", "c"], ["a", "a", "b", "b"]):
+        dataset = DataFrame({"value": values})
+        assert with_empty_set.check(dataset, column_information) == standard.check(dataset, column_information)
+
+
+def test_positive_disclosure_mondrian_integration():
+    dataset = DataFrame(
+        {
+            "age": [20, 21, 22, 23, 40, 41, 42, 43],
+            "condition": ["healthy", "healthy", "healthy", "sick", "healthy", "healthy", "healthy", "sick"],
+        }
+    )
+    column_information = [
+        ColumnInformation(ColumnType.QUASI, ColumnClass.NUMERIC, range=NumericalRange(dataset["age"])),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL),
+    ]
+
+    constraint = RecursiveCLDiversity(c=2, l=2, positive_disclosure_values=frozenset({"healthy"}))
+    mondrian = Mondrian(MondrianOptions([KAnonymity(2), constraint]))
+
+    anonymized, report = mondrian.anonymize(dataset, column_information)
+
+    assert report.anonymized
+    assert len(anonymized) == len(dataset)
+
+    for _, partition in anonymized.groupby("age"):
+        assert constraint.check(partition, column_information)
