@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import sys
 from typing import Any
 from unittest.mock import patch
 
@@ -42,6 +43,7 @@ def test_spacy_tokenizer_missing_extra_raises_clear_error(monkeypatch: pytest.Mo
 
 def test_readi_analyzer_pii_missing_spacy_suggests_no_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(spacy_mod, "spacy", None)
+    monkeypatch.delitem(sys.modules, "risk_assessment.readi.defaults_pii", raising=False)
     with pytest.raises(ImportError, match="PII_NO_MODEL"):
         READIAnalyzer(detection_type=READIAnalyzer.DetectionType.PII)
 
