@@ -617,9 +617,9 @@ def test_stratified_ldiversity_supports_entropy_and_recursive_variants():
 def test_stratified_ldiversity_mondrian_integration():
     dataset = DataFrame(
         {
-            "age": [20, 21, 22, 23, 24, 25, 26, 27, 40, 41, 42, 43, 44, 45, 46, 47],
-            "disease": list("abababababababab"),
-            "outcome": list("xxyyxxyyxxyyxxyy"),
+            "age": [20, 21, 22, 23, 40, 41, 42, 43],
+            "disease": ["a", "b", "a", "b", "a", "b", "a", "b"],
+            "treatment": ["x", "x", "y", "y", "x", "x", "y", "y"],
         }
     )
     column_information = [

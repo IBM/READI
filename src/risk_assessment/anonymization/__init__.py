@@ -683,7 +683,7 @@ class StratifiedLDiversity(PrivacyConstraint):
 
         stratify_columns = [dataset.columns[index] for index in other_sensitive]
 
-        for _, stratum in dataset.groupby(stratify_columns, dropna=False):
+        for _, stratum in dataset.groupby(stratify_columns, sort=False, dropna=False):
             if not self.constraint.check(stratum, stratum_information):
                 return False
 
