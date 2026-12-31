@@ -152,6 +152,76 @@ def test_tcloseness_hierarchical_distance2():
     assert abs(distance - 0.5555555555) < 0.0000000001
 
 
+def _check_numeric_tcloseness(t: float, global_values: list[int], partition_values: list[int]) -> bool:
+    dataset = DataFrame({"value": global_values})
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.NUMERIC)]
+
+    constraint = TCloseness(t)
+    constraint.initialize(dataset, column_information)
+
+    return constraint.check(DataFrame({"value": partition_values}), column_information)
+
+
+def test_tcloseness_numeric_order_is_sorted_and_distinct():
+    dataset = DataFrame({"value": [3, 1, 2, 1, 3]})
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.NUMERIC)]
+
+    constraint = TCloseness(0.5)
+    constraint.initialize(dataset, column_information)
+
+    assert constraint.orders is not None
+    assert constraint.orders[0] is not None
+    assert constraint.orders[0].tolist() == [1, 2, 3]
+
+
+def test_tcloseness_numeric_sorted_unique():
+    distance = 3 / 7
+    global_values = [1, 2, 3, 4, 5, 6, 7, 8]
+    partition_values = [1, 2]
+
+    assert _check_numeric_tcloseness(distance + 0.05, global_values, partition_values)
+    assert not _check_numeric_tcloseness(distance - 0.05, global_values, partition_values)
+
+
+def test_tcloseness_numeric_shuffled():
+    distance = 3 / 7
+    global_values = [5, 1, 8, 3, 7, 2, 6, 4]
+    partition_values = [1, 2]
+
+    assert _check_numeric_tcloseness(distance + 0.05, global_values, partition_values)
+    assert not _check_numeric_tcloseness(distance - 0.05, global_values, partition_values)
+
+
+def test_tcloseness_numeric_duplicates():
+    distance = 0.5
+    global_values = [1, 1, 2, 2, 3, 3, 4, 4]
+    partition_values = [1, 1]
+
+    assert _check_numeric_tcloseness(distance + 0.05, global_values, partition_values)
+    assert not _check_numeric_tcloseness(distance - 0.05, global_values, partition_values)
+
+
+def test_tcloseness_numeric_single_distinct_value():
+    assert _check_numeric_tcloseness(0.0, [5, 5, 5], [5])
+
+
+def test_tcloseness_numeric_partition_equal_to_full_dataset():
+    values = [1, 1, 2, 2, 3, 3]
+
+    assert _check_numeric_tcloseness(0.0, values, values)
+
+
+def test_tcloseness_numeric_row_order_does_not_change_result():
+    sorted_values = [1, 2, 3, 4, 5, 6, 7, 8]
+    shuffled_values = [5, 1, 8, 3, 7, 2, 6, 4]
+    partition_values = [1, 2]
+
+    for t in (0.3, 0.4, 3 / 7, 0.5):
+        assert _check_numeric_tcloseness(t, sorted_values, partition_values) == _check_numeric_tcloseness(
+            t, shuffled_values, partition_values
+        )
+
+
 def test_tcloseness_numeric():
     assert __package__ is not None
     res = importlib.resources.files(__package__).joinpath("data/100_with_row_id.csv")

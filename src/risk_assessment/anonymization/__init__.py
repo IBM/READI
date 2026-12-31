@@ -178,23 +178,10 @@ class EntropyLDiversity(PrivacyConstraint):
         return math.log(self.l) <= entropy
 
 
-def _numeric_histogram_and_oder(values: Series) -> tuple[Series, Series]:
-    ordered_values = values.copy()
-    ordered_values.sort_values()
-
+def _histogram_and_order(values: Series) -> tuple[Series, Series]:
     return (
         values.value_counts(),
-        ordered_values,
-    )
-
-
-def _categorica_histogram_and_oder(values: Series) -> tuple[Series, Series]:
-    ordered_values = values.copy()
-    ordered_values.sort_values()
-
-    return (
-        values.value_counts(),
-        ordered_values,
+        values.drop_duplicates().sort_values(),
     )
 
 
@@ -206,10 +193,8 @@ def _initialize_histograms_and_order(
 
     for index, c_i in enumerate(column_information):
         if c_i.column_type == ColumnType.SENSITIVE:
-            if c_i.column_class == ColumnClass.NUMERIC:
-                (histogram, order) = _numeric_histogram_and_oder(dataset[dataset.columns[index]])
-            elif c_i.column_class == ColumnClass.CATEGORICAL:
-                (histogram, order) = _categorica_histogram_and_oder(dataset[dataset.columns[index]])
+            if c_i.column_class in (ColumnClass.NUMERIC, ColumnClass.CATEGORICAL):
+                (histogram, order) = _histogram_and_order(dataset[dataset.columns[index]])
             else:
                 raise ValueError(f"Unsupported column class {c_i.column_class} for {dataset.columns[index]}")
 
@@ -280,6 +265,9 @@ class TCloseness(PrivacyConstraint):
         raise ValueError(f"Unsupported column class {column_information.column_class}")
 
     def _check_numerical(self, values: Series, histogram: Series, order: Series) -> bool:
+        if len(order) <= 1:
+            return True
+
         local_histogram = values.value_counts()
 
         sum = 0.0
