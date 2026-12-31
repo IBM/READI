@@ -18,7 +18,7 @@ from risk_assessment.anonymization import (
 from risk_assessment.anonymization.mondrian import Mondrian, MondrianOptions
 from risk_assessment.metrics.informationloss import ColumnClass, ColumnInformation, ColumnType
 from risk_assessment.utility import extract_histograms
-from risk_assessment.utility.hierarchy import NumericalRange
+from risk_assessment.utility.hierarchy import MaterializedHierarchy, NumericalRange
 
 
 def test_privacy_constraint_initialize_is_noop_by_default():
@@ -635,6 +635,107 @@ def test_stratified_ldiversity_mondrian_integration():
 
     assert report.anonymized
     assert len(anonymized) == len(dataset)
+
+    for _, partition in anonymized.groupby("age"):
+        assert constraint.check(partition, column_information)
+
+
+def _disease_hierarchy() -> MaterializedHierarchy:
+    return MaterializedHierarchy(
+        [
+            ["a1", "A", "*"],
+            ["a2", "A", "*"],
+            ["b1", "B", "*"],
+            ["b2", "B", "*"],
+        ]
+    )
+
+
+def test_tcloseness_default_categorical_metric_is_equal():
+    assert TCloseness(0.2).categorical_metric == "equal"
+
+
+def test_tcloseness_rejects_unknown_categorical_metric():
+    with pytest.raises(ValueError, match="categorical metric"):
+        TCloseness(0.2, categorical_metric="bogus")
+
+
+def test_tcloseness_hierarchical_emd_uses_taxonomy_distance():
+    column_information = [
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL, hierarchy=_disease_hierarchy())
+    ]
+    global_dataset = DataFrame({"disease": ["a1"] * 100 + ["a2"] * 100 + ["b1"] * 100 + ["b2"] * 100})
+    partition = DataFrame({"disease": ["a1"] * 25 + ["a2"] * 75 + ["b1"] * 50 + ["b2"] * 50})
+
+    # Equal distance is 0.125, hierarchical EMD is 0.0625: moving mass
+    # between a1 and a2 stays inside the A subtree and costs half as much.
+    equal = TCloseness(0.1)
+    equal.initialize(global_dataset, column_information)
+    assert not equal.check(partition, column_information)
+
+    hierarchical = TCloseness(0.1, categorical_metric="hierarchical")
+    hierarchical.initialize(global_dataset, column_information)
+    assert hierarchical.check(partition, column_information)
+
+
+def test_tcloseness_hierarchical_emd_matches_equal_distance_for_flat_hierarchy():
+    hierarchy = MaterializedHierarchy([["a", "*"], ["b", "*"], ["c", "*"]])
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL, hierarchy=hierarchy)]
+    global_dataset = DataFrame({"disease": ["a"] * 2 + ["b"] * 2 + ["c"] * 2})
+    partition = DataFrame({"disease": ["a"] * 2 + ["b"] * 2})
+
+    for t in (0.2, 0.3):
+        equal = TCloseness(t)
+        equal.initialize(global_dataset, column_information)
+
+        hierarchical = TCloseness(t, categorical_metric="hierarchical")
+        hierarchical.initialize(global_dataset, column_information)
+
+        assert hierarchical.check(partition, column_information) == equal.check(partition, column_information)
+
+
+def test_tcloseness_hierarchical_requires_hierarchy():
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL)]
+    dataset = DataFrame({"disease": ["a", "b"]})
+
+    constraint = TCloseness(0.2, categorical_metric="hierarchical")
+
+    with pytest.raises(ValueError, match="Missing hierarchy"):
+        constraint.initialize(dataset, column_information)
+
+
+def test_tcloseness_hierarchical_rejects_values_outside_hierarchy():
+    hierarchy = MaterializedHierarchy([["a", "*"], ["b", "*"]])
+    column_information = [ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL, hierarchy=hierarchy)]
+    dataset = DataFrame({"disease": ["a", "b", "c"]})
+
+    constraint = TCloseness(0.2, categorical_metric="hierarchical")
+
+    with pytest.raises(ValueError, match="not leaves"):
+        constraint.initialize(dataset, column_information)
+
+
+def test_tcloseness_hierarchical_mondrian_integration():
+    hierarchy = MaterializedHierarchy([["a", "A", "*"], ["b", "B", "*"]])
+    dataset = DataFrame(
+        {
+            "age": [20, 21, 22, 23, 40, 41, 42, 43],
+            "disease": list("abababab"),
+        }
+    )
+    column_information = [
+        ColumnInformation(ColumnType.QUASI, ColumnClass.NUMERIC, range=NumericalRange(dataset["age"])),
+        ColumnInformation(ColumnType.SENSITIVE, ColumnClass.CATEGORICAL, hierarchy=hierarchy),
+    ]
+
+    constraint = TCloseness(0.2, categorical_metric="hierarchical")
+    mondrian = Mondrian(MondrianOptions([KAnonymity(2), constraint]))
+
+    anonymized, report = mondrian.anonymize(dataset, column_information)
+
+    assert report.anonymized
+    assert len(anonymized) == len(dataset)
+    assert constraint.total_count == len(dataset)
 
     for _, partition in anonymized.groupby("age"):
         assert constraint.check(partition, column_information)
