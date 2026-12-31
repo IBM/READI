@@ -22,7 +22,7 @@ Typical usage::
 
 import math
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import pandas as pd
@@ -605,6 +605,86 @@ class DeltaDisclosure(PrivacyConstraint):
                 return False
 
             if abs(math.log(q / p)) >= self.delta:
+                return False
+
+        return True
+
+
+@dataclass
+class StratifiedLDiversity(PrivacyConstraint):
+    """Stratified l-diversity for datasets with multiple sensitive attributes.
+
+    Implements the multiple-sensitive-attribute treatment from
+    Machanavajjhala et al., "l-Diversity: Privacy Beyond k-Anonymity"
+    (ICDE 2006; IEEE TKDE 2007), Section 4.3.
+
+    Checking each sensitive attribute independently is not sufficient: a
+    partition can be l-diverse in S and in V separately, yet knowing that
+    a record's S is not s1 can force its V to a single value. This
+    constraint avoids that by checking each sensitive attribute within
+    every stratum defined by the other sensitive attributes, treating
+    them as part of the quasi-identifier.
+
+    The wrapped constraint must be one of the l-diversity variants
+    (:class:`DistinctLDiversity`, :class:`EntropyLDiversity` or
+    :class:`RecursiveCLDiversity`) and is applied to each stratum. With
+    one sensitive column the constraint reduces to ordinary l-diversity;
+    with none it is vacuously satisfied.
+
+    This is a risk-reduction technique, not a compliance threshold. It
+    does not prevent probabilistic inference or linkage attacks, and it
+    does not address membership disclosure. See Article 29 Working Party
+    Opinion 05/2014 (WP216).
+
+    Attributes:
+        constraint: The l-diversity variant applied within each stratum.
+    """
+
+    constraint: DistinctLDiversity | EntropyLDiversity | RecursiveCLDiversity
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.constraint, (DistinctLDiversity, EntropyLDiversity, RecursiveCLDiversity)):
+            raise ValueError("constraint must be an l-diversity constraint")
+
+    def initialize(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> None:
+        """Initialize the wrapped l-diversity constraint.
+
+        Args:
+            dataset: The complete (un-partitioned) dataset.
+            column_information: Metadata describing each column.
+        """
+        self.constraint.initialize(dataset, column_information)
+
+    def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
+        sensitive_indices = [
+            index for index, c_i in enumerate(column_information) if c_i.column_type == ColumnType.SENSITIVE
+        ]
+
+        for index in sensitive_indices:
+            other_sensitive = [other for other in sensitive_indices if other != index]
+            stratum_information = [
+                replace(c_i, column_type=ColumnType.NORMAL) if other in other_sensitive else c_i
+                for other, c_i in enumerate(column_information)
+            ]
+
+            if not self._check_strata(dataset, other_sensitive, stratum_information):
+                return False
+
+        return True
+
+    def _check_strata(
+        self,
+        dataset: DataFrame,
+        other_sensitive: list[int],
+        stratum_information: list[ColumnInformation],
+    ) -> bool:
+        if not other_sensitive:
+            return self.constraint.check(dataset, stratum_information)
+
+        stratify_columns = [dataset.columns[index] for index in other_sensitive]
+
+        for _, stratum in dataset.groupby(stratify_columns, dropna=False):
+            if not self.constraint.check(stratum, stratum_information):
                 return False
 
         return True
