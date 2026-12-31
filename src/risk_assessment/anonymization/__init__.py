@@ -31,6 +31,7 @@ from pandas import DataFrame, Series
 from risk_assessment.anonymization.dp import DPStatistics
 from risk_assessment.metrics.informationloss import ColumnClass, ColumnInformation, ColumnType
 from risk_assessment.utility import calculate_entropy, extract_histograms
+from risk_assessment.utility.hierarchy import GeneralizationHierarchy, GeneralizationNode
 
 
 @dataclass
@@ -235,26 +236,130 @@ def _initialize_sensitive_histograms(
     return histograms
 
 
+@dataclass
+class _HierarchyEMD:
+    """Precomputed taxonomy tree used for hierarchy-aware categorical EMD."""
+
+    height: int
+    leaves: list[Any]
+    leaf_set: set[Any]
+    internal_nodes: list[Any]
+    children: dict[Any, list[Any]]
+    node_height: dict[Any, int]
+
+
+def _build_hierarchy_emd(hierarchy: GeneralizationHierarchy) -> _HierarchyEMD:
+    try:
+        root_node = hierarchy[hierarchy.top_term]
+    except (KeyError, NotImplementedError) as e:
+        raise ValueError("Hierarchical t-closeness requires a traversable hierarchy") from e
+
+    children: dict[Any, list[Any]] = {}
+    node_height: dict[Any, int] = {}
+    leaves: list[Any] = []
+    internal_nodes: list[Any] = []
+    visited: set[Any] = set()
+
+    def visit(node: GeneralizationNode) -> int:
+        if node.value in visited:
+            return node_height[node.value]
+        visited.add(node.value)
+
+        child_nodes = node.children
+        children[node.value] = [child.value for child in child_nodes]
+
+        if not child_nodes:
+            node_height[node.value] = 0
+            leaves.append(node.value)
+            return 0
+
+        height = 1 + max(visit(child) for child in child_nodes)
+        node_height[node.value] = height
+        internal_nodes.append(node.value)
+        return height
+
+    height = visit(root_node)
+
+    return _HierarchyEMD(
+        height=height,
+        leaves=leaves,
+        leaf_set=set(leaves),
+        internal_nodes=internal_nodes,
+        children=children,
+        node_height=node_height,
+    )
+
+
+def _hierarchical_emd(values: Series, histogram: Series, total_count: int, tree: _HierarchyEMD) -> float:
+    local_count = len(values)
+
+    if local_count == 0 or tree.height == 0:
+        return 0.0
+
+    local_histogram = values.value_counts()
+
+    unknown = set(local_histogram.index) - tree.leaf_set
+    if unknown:
+        raise ValueError(f"Values {sorted(map(str, unknown))[:5]} are not leaves of the hierarchy")
+
+    extra: dict[Any, float] = dict.fromkeys(tree.children, 0.0)
+
+    for leaf in tree.leaves:
+        p = histogram.get(leaf, 0) / total_count
+        q = local_histogram.get(leaf, 0) / local_count
+        extra[leaf] = p - q
+
+    for node in tree.internal_nodes:
+        extra[node] = sum(extra[child] for child in tree.children[node])
+
+    distance = 0.0
+
+    for node in tree.internal_nodes:
+        positive = sum(extra[child] for child in tree.children[node] if extra[child] > 0)
+        negative = -sum(extra[child] for child in tree.children[node] if extra[child] < 0)
+        distance += min(positive, negative) * tree.node_height[node] / tree.height
+
+    return distance
+
+
 class TCloseness(PrivacyConstraint):
     """t-Closeness privacy constraint.
 
     A partition satisfies t-Closeness when the distribution of each sensitive
     attribute within the partition is no further than *t* from the distribution
-    in the full dataset, measured using the Earth Mover's Distance (categorical)
-    or the ordered-distance metric (numerical).
+    in the full dataset.
+
+    Categorical sensitive attributes use the Earth Mover's Distance. With
+    ``categorical_metric="equal"`` (the default) the ground distance between
+    any two distinct values is 1, which reduces to half the L1 distance
+    between the distributions. With ``categorical_metric="hierarchical"``
+    the ground distance is the taxonomy-tree distance from Li et al.,
+    "t-Closeness: Privacy Beyond k-Anonymity and l-Diversity" (ICDE 2007):
+    the level of the lowest common ancestor divided by the hierarchy height.
+    The hierarchical metric requires every sensitive categorical column to
+    have a :attr:`ColumnInformation.hierarchy` whose leaves cover the
+    column's values; otherwise :meth:`initialize` raises ``ValueError``.
+
+    Numerical sensitive attributes use the ordered-distance metric.
 
     Anonymization algorithms call :meth:`initialize` with the full dataset
     automatically; call it manually before using :meth:`check` on its own.
 
     Attributes:
         t: Maximum allowed distance between the partition and global distributions.
+        categorical_metric: ``"equal"`` (default) or ``"hierarchical"``.
     """
 
-    def __init__(self, t: float):
+    def __init__(self, t: float, categorical_metric: str = "equal"):
+        if categorical_metric not in ("equal", "hierarchical"):
+            raise ValueError(f"Unknown categorical metric: {categorical_metric}")
+
         self.t = t
+        self.categorical_metric = categorical_metric
         self.histograms: list[Series | None] | None = None
         self.orders: list[Series | None] | None = None
         self.total_count: int | None = None
+        self._hierarchy_trees: list[_HierarchyEMD | None] | None = None
 
     def initialize(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> None:
         """Pre-compute global histograms and value ordering from the full dataset.
@@ -267,6 +372,35 @@ class TCloseness(PrivacyConstraint):
         """
         (self.histograms, self.orders) = _initialize_histograms_and_order(dataset, column_information)
         self.total_count = len(dataset)
+        self._hierarchy_trees = None
+
+        if self.categorical_metric == "hierarchical":
+            self._hierarchy_trees = self._build_hierarchy_trees(dataset, column_information)
+
+    def _build_hierarchy_trees(
+        self, dataset: DataFrame, column_information: list[ColumnInformation]
+    ) -> list[_HierarchyEMD | None]:
+        trees: list[_HierarchyEMD | None] = []
+
+        for index, c_i in enumerate(column_information):
+            if c_i.column_type == ColumnType.SENSITIVE and c_i.column_class == ColumnClass.CATEGORICAL:
+                if c_i.hierarchy is None:
+                    raise ValueError(f"Missing hierarchy for sensitive column {dataset.columns[index]}")
+
+                tree = _build_hierarchy_emd(c_i.hierarchy)
+                unknown = set(dataset[dataset.columns[index]].unique()) - tree.leaf_set
+
+                if unknown:
+                    raise ValueError(
+                        f"Values {sorted(map(str, unknown))[:5]} in column {dataset.columns[index]} "
+                        "are not leaves of the hierarchy"
+                    )
+
+                trees.append(tree)
+            else:
+                trees.append(None)
+
+        return trees
 
     def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
         if self.histograms is None or self.orders is None or self.total_count is None:
@@ -280,13 +414,32 @@ class TCloseness(PrivacyConstraint):
                 if order is None or histogram is None:
                     raise RuntimeError("Sensitive column has uninitialized histogram or order")
 
-                if not self._check(dataset[dataset.columns[index]], c_i, histogram, order):
+                if not self._check(dataset[dataset.columns[index]], c_i, histogram, order, index, self.total_count):
                     return False
 
         return True
 
-    def _check(self, values: Series, column_information: ColumnInformation, histogram: Series, order: Series) -> bool:
+    def _check(
+        self,
+        values: Series,
+        column_information: ColumnInformation,
+        histogram: Series,
+        order: Series,
+        index: int,
+        total_count: int,
+    ) -> bool:
         if column_information.column_class == ColumnClass.CATEGORICAL:
+            if self.categorical_metric == "hierarchical":
+                if self._hierarchy_trees is None:
+                    raise RuntimeError("TCloseness is expected to be initialized with dataset information")
+
+                tree = self._hierarchy_trees[index]
+
+                if tree is None:
+                    raise RuntimeError("Sensitive column has uninitialized hierarchy")
+
+                return _hierarchical_emd(values, histogram, total_count, tree) <= self.t
+
             return self._check_categorical(values, histogram, order)
         if column_information.column_class == ColumnClass.NUMERIC:
             return self._check_numerical(values, histogram, order)
