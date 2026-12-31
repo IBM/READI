@@ -1,8 +1,13 @@
+from __future__ import annotations
+
 import logging
 
-import spacy
-
 from risk_assessment.classification.unstructured import Entity, EntityExtractor
+
+try:
+    import spacy
+except ImportError:
+    spacy = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +19,10 @@ class SpacyEntityExtractor(EntityExtractor):
         type_mapping: dict[str, str] | None = None,
         extractor_name: str = "SPACY",
     ):
+        if spacy is None:
+            raise ImportError(
+                "spaCy is required for SpacyEntityExtractor. Install with: pip install 'readi-privacy[spacy]'"
+            )
         if type_mapping is None:
             type_mapping = {}
         super().__init__(type_mapping)
