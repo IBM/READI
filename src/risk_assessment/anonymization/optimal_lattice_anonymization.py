@@ -427,6 +427,9 @@ class OLA(AnonymizationAlgorithm):
         if len([c_i for c_i in column_information if c_i.column_type == ColumnType.QUASI]) == 0:
             return (dataset, AnonymizationReport(True, 0, []))
 
+        for constraint in self._options.privacy_constraints:
+            constraint.initialize(dataset, column_information)
+
         anonymity_checker = AnonymityChecker(
             dataset, column_information, self._options.privacy_constraints, self._options.information_loss
         )

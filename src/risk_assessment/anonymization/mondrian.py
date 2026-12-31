@@ -454,6 +454,9 @@ class Mondrian(AnonymizationAlgorithm):
         if None is dataset or len(dataset) == 0:
             return (dataset, AnonymizationReport(False))
 
+        for constraint in self.options.privacy_constraints:
+            constraint.initialize(dataset, column_information)
+
         middles, widths = _create_middles_and_widths(dataset, column_information)
 
         partitions = self._anonymize(MondrianPartition(dataset, middles, widths, column_information, self.options), 0)

@@ -79,6 +79,19 @@ class PrivacyConstraint(ABC):
     (partition) in an anonymized dataset must satisfy.
     """
 
+    def initialize(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> None:
+        """Prepare the constraint using the full dataset before partition checks.
+
+        Anonymization algorithms call this once at the start of ``anonymize()``.
+        Constraints that depend on global dataset statistics (for example
+        :class:`TCloseness`) override it; the default implementation is a no-op.
+
+        Args:
+            dataset: The complete (un-partitioned) dataset.
+            column_information: Metadata describing each column.
+        """
+        return
+
     @abstractmethod
     def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
         """Check whether the partition satisfies this constraint.
@@ -230,7 +243,8 @@ class TCloseness(PrivacyConstraint):
     in the full dataset, measured using the Earth Mover's Distance (categorical)
     or the ordered-distance metric (numerical).
 
-    Call :meth:`initialize` with the full dataset before using :meth:`check`.
+    Anonymization algorithms call :meth:`initialize` with the full dataset
+    automatically; call it manually before using :meth:`check` on its own.
 
     Attributes:
         t: Maximum allowed distance between the partition and global distributions.
