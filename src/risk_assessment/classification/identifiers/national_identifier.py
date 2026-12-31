@@ -71,11 +71,12 @@ class NIRFrance(Identifier):
     """Identifier for French NIR (Numéro d'Inscription au Répertoire) numbers.
 
     Also known as French Social Security Number.
-    Format: 15 digits with optional spaces.
+    Format: 15 digits with optional spaces. The last two are the control key,
+    97 - (first 13 digits mod 97), with 2A and 2B read as 19 and 18.
 
     Example:
         >>> identifier = NIRFrance()
-        >>> identifier.is_of_this_type("1 85 02 75 116 001 42")
+        >>> identifier.is_of_this_type("2 55 08 14 168 025 38")
         True
     """
 
@@ -96,9 +97,9 @@ class NIRFrance(Identifier):
         """
         if re.match(self.pattern, text):
             text_wo_punct = re.sub("[ ]", "", text)
-            text_wo_letters = re.sub("2A", "18", text_wo_punct)
-            text_wo_letters = re.sub("2B", "19", text_wo_letters)
-            check_digit = int(text_wo_letters[:13]) % 97
+            text_wo_letters = re.sub("2A", "19", text_wo_punct)
+            text_wo_letters = re.sub("2B", "18", text_wo_letters)
+            check_digit = 97 - int(text_wo_letters[:13]) % 97
             if check_digit == int(text_wo_letters[13:]):
                 return True
         return False
@@ -302,22 +303,40 @@ class ItalianFiscalCode(Identifier):
 
 
 class MyNumberJapan(Identifier):
+    """Identifier for Japanese Individual Numbers (My Number).
+
+    Format: 12 digits, optionally in groups of four. The last digit is the check digit.
+
+    Example:
+        >>> identifier = MyNumberJapan()
+        >>> identifier.is_of_this_type("1234 5678 9018")
+        True
+    """
+
     pattern = re.compile(
         r"^((\d{4}.\d{4}.\d{4})|(\d{4},\d{4},\d{4})|(\d{4}-\d{4}-\d{4})|(\d{4} \d{4} \d{4})|(\d{12}))$"
     )
 
     def is_of_this_type(self, text: str) -> bool:
-        # https://ja.wikipedia.org/wiki/個人番号
+        """Check if text is a valid Japanese Individual Number.
 
+        Reference: https://ja.wikipedia.org/wiki/個人番号
+
+        Args:
+            text: The text to check.
+
+        Returns:
+            True if text is an Individual Number with a correct check digit, False otherwise.
+        """
         if re.match(self.pattern, text):
             text_wo_separators = re.sub(r"[ -.,]", "", text)
             if not text_wo_separators.isnumeric():
                 return False
-            check_digit = 0
-            for i in range(1, 12):
-                check_digit += int(text_wo_separators[i]) * (i % 2 + 1)
-            check_digit = 9 - check_digit % 9
-            if int(text_wo_separators[0]) == check_digit:
+            # Weights 2 to 7 and then 2 to 6, from the digit next to the check digit.
+            total = sum(int(digit) * (i % 6 + 2) for i, digit in enumerate(reversed(text_wo_separators[:11])))
+            remainder = total % 11
+            check_digit = 0 if remainder <= 1 else 11 - remainder
+            if int(text_wo_separators[11]) == check_digit:
                 return True
         return False
 
