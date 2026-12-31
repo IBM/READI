@@ -2,9 +2,10 @@
 
 This module provides the foundational abstractions for dataset anonymization,
 including the abstract base classes for anonymization algorithms and privacy
-constraints, as well as concrete implementations of the most common privacy
-models: k-Anonymity, l-Diversity (Distinct and Entropy variants), and
-t-Closeness. For aggregate queries over data you cannot publish, see
+constraints, as well as concrete implementations of common privacy models:
+k-Anonymity, l-Diversity (Distinct, Entropy and Recursive (c,l) variants),
+t-Closeness, beta-likeness and delta-disclosure privacy. For aggregate queries
+over data you cannot publish, see
 :class:`DPStatistics <risk_assessment.anonymization.dp.DPStatistics>`
 (differential privacy, optional ``dp`` extra).
 
@@ -21,7 +22,7 @@ Typical usage::
 
 import math
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import pandas as pd
@@ -220,6 +221,20 @@ def _initialize_histograms_and_order(
     return (histograms, orders)
 
 
+def _initialize_sensitive_histograms(
+    dataset: DataFrame, column_information: list[ColumnInformation]
+) -> list[Series | None]:
+    histograms: list[Series | None] = []
+
+    for index, c_i in enumerate(column_information):
+        if c_i.column_type == ColumnType.SENSITIVE:
+            histograms.append(dataset[dataset.columns[index]].value_counts())
+        else:
+            histograms.append(None)
+
+    return histograms
+
+
 class TCloseness(PrivacyConstraint):
     """t-Closeness privacy constraint.
 
@@ -334,3 +349,262 @@ class TCloseness(PrivacyConstraint):
             sum += abs(p_freq - q_freq)
 
         return sum / 2.0
+
+
+@dataclass
+class RecursiveCLDiversity(PrivacyConstraint):
+    """Recursive (c,l)-diversity privacy constraint.
+
+    Implements the recursive (c,l)-diversity instantiation of the
+    l-diversity principle from Machanavajjhala et al., "l-Diversity:
+    Privacy Beyond k-Anonymity" (ICDE 2006; IEEE TKDE 2007),
+    Definition 4.2.
+
+    In a partition, let r_1 >= r_2 >= ... >= r_m be the frequencies of
+    the sensitive values in descending order. The partition satisfies
+    recursive (c,l)-diversity when:
+
+        r_1 < c * (r_l + r_{l+1} + ... + r_m)
+
+    For l = 1 the constraint is always satisfied. For l > 1 it requires
+    at least l distinct sensitive values and bounds how dominant the most
+    frequent value may be once the l - 1 next most frequent values are
+    accounted for.
+
+    Each sensitive column is checked independently. A partition with no
+    sensitive column satisfies the constraint vacuously.
+
+    This is a risk-reduction technique, not a compliance threshold. Like
+    the other l-diversity variants it does not prevent probabilistic
+    inference or linkage attacks, and it does not address membership
+    disclosure. See Article 29 Working Party Opinion 05/2014 (WP216).
+
+    Attributes:
+        c: Positive constant bounding the dominance of the most frequent value.
+        l: Number of well-represented values required; must be at least 1.
+    """
+
+    c: float
+    l: int  # noqa: E741
+
+    def __post_init__(self) -> None:
+        if self.c <= 0:
+            raise ValueError("c must be positive")
+        if self.l < 1:
+            raise ValueError("l must be at least 1")
+
+    def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
+        for index, c_i in enumerate(column_information):
+            if c_i.column_type != ColumnType.SENSITIVE:
+                continue
+
+            if not self._check_sensitive_column(dataset[dataset.columns[index]]):
+                return False
+
+        return True
+
+    def _check_sensitive_column(self, values: Series) -> bool:
+        if self.l == 1:
+            return True
+
+        frequencies = values.value_counts()
+
+        if len(frequencies) < self.l:
+            return False
+
+        most_frequent = frequencies.iloc[0]
+        remaining = frequencies.iloc[self.l - 1 :].sum()
+
+        return bool(most_frequent < self.c * remaining)
+
+
+@dataclass
+class BetaLikeness(PrivacyConstraint):
+    """Beta-likeness privacy constraint (enhanced form).
+
+    Implements enhanced beta-likeness from Cao and Karras, "Publishing
+    Microdata with a Robust Privacy Guarantee" (PVLDB 5(11), 2012),
+    Definition 3. The paper's final model is the enhanced form, so
+    "beta-likeness" here refers to it.
+
+    For each sensitive value v with global frequency p and frequency q
+    in a partition, the relative information gain must satisfy:
+
+        (q - p) / p <= min(beta, -ln(p))
+
+    where ln is the natural logarithm. The bound is beta for rare values
+    (p <= e^-beta) and -ln(p) for frequent ones, so a value that is
+    already common globally cannot become certain within a partition.
+    Values absent from the partition have negative gain and are not
+    constrained; a value absent from the global dataset but present in
+    the partition violates the constraint.
+
+    Anonymization algorithms call :meth:`initialize` with the full
+    dataset automatically; call it manually before using :meth:`check`
+    on its own.
+
+    Each sensitive column is checked independently. A partition with no
+    sensitive column satisfies the constraint vacuously.
+
+    This is a risk-reduction technique, not a compliance threshold. It
+    assumes the global sensitive-value distribution is public knowledge,
+    bounds positive information gain only, and does not prevent
+    membership disclosure or attacks that use background knowledge
+    beyond the global distribution. See Article 29 Working Party Opinion
+    05/2014 (WP216).
+
+    Attributes:
+        beta: Positive threshold on relative information gain.
+    """
+
+    beta: float
+    histograms: list[Series | None] | None = field(init=False, default=None)
+    total_count: int | None = field(init=False, default=None)
+
+    def __post_init__(self) -> None:
+        if self.beta <= 0:
+            raise ValueError("beta must be positive")
+
+    def initialize(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> None:
+        """Pre-compute global sensitive-value frequencies from the full dataset.
+
+        Args:
+            dataset: The complete (un-partitioned) dataset.
+            column_information: Metadata describing each column.
+        """
+        self.histograms = _initialize_sensitive_histograms(dataset, column_information)
+        self.total_count = len(dataset)
+
+    def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
+        if self.histograms is None or self.total_count is None:
+            raise RuntimeError("BetaLikeness is expected to be initialized with dataset information")
+
+        for index, c_i in enumerate(column_information):
+            if c_i.column_type != ColumnType.SENSITIVE:
+                continue
+
+            histogram = self.histograms[index]
+
+            if histogram is None:
+                raise RuntimeError("Sensitive column has uninitialized histogram")
+
+            if not self._check_sensitive_column(dataset[dataset.columns[index]], histogram, self.total_count):
+                return False
+
+        return True
+
+    def _check_sensitive_column(self, values: Series, histogram: Series, total_count: int) -> bool:
+        local_count = len(values)
+
+        if local_count == 0:
+            return True
+
+        local_histogram = values.value_counts()
+
+        for value in local_histogram.index:
+            p = histogram.get(value, 0) / total_count
+            q = local_histogram[value] / local_count
+
+            if p == 0:
+                return False
+
+            if (q - p) / p > min(self.beta, -math.log(p)):
+                return False
+
+        return True
+
+
+@dataclass
+class DeltaDisclosure(PrivacyConstraint):
+    """Delta-disclosure privacy constraint.
+
+    Implements delta-disclosure privacy from Brickell and Shmatikov,
+    "The Cost of Privacy: Destruction of Data-mining Utility in
+    Anonymized Data Publishing" (KDD 2008), Definition 1.
+
+    A partition is delta-disclosure-private with respect to a sensitive
+    attribute when, for every sensitive value s:
+
+        |ln(q_s / p_s)| < delta
+
+    where p_s is the frequency of s in the full dataset, q_s is its
+    frequency in the partition, and ln is the natural logarithm. The
+    in-partition frequency must therefore stay within a multiplicative
+    factor e^delta of the global one. Because the bound is
+    multiplicative, every value that occurs globally must also occur in
+    every partition; a value missing from a partition (or present only
+    in the partition) violates the constraint.
+
+    Anonymization algorithms call :meth:`initialize` with the full
+    dataset automatically; call it manually before using :meth:`check`
+    on its own.
+
+    Each sensitive column is checked independently. A partition with no
+    sensitive column satisfies the constraint vacuously.
+
+    This is a risk-reduction technique, not a compliance threshold. It
+    is very strict in practice (every sensitive value must appear in
+    every equivalence class), does not prevent membership disclosure,
+    and does not bound what an adversary can learn from background
+    knowledge beyond the global distribution. See Article 29 Working
+    Party Opinion 05/2014 (WP216).
+
+    Attributes:
+        delta: Positive bound on the absolute log-ratio of frequencies.
+    """
+
+    delta: float
+    histograms: list[Series | None] | None = field(init=False, default=None)
+    total_count: int | None = field(init=False, default=None)
+
+    def __post_init__(self) -> None:
+        if self.delta <= 0:
+            raise ValueError("delta must be positive")
+
+    def initialize(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> None:
+        """Pre-compute global sensitive-value frequencies from the full dataset.
+
+        Args:
+            dataset: The complete (un-partitioned) dataset.
+            column_information: Metadata describing each column.
+        """
+        self.histograms = _initialize_sensitive_histograms(dataset, column_information)
+        self.total_count = len(dataset)
+
+    def check(self, dataset: DataFrame, column_information: list[ColumnInformation]) -> bool:
+        if self.histograms is None or self.total_count is None:
+            raise RuntimeError("DeltaDisclosure is expected to be initialized with dataset information")
+
+        for index, c_i in enumerate(column_information):
+            if c_i.column_type != ColumnType.SENSITIVE:
+                continue
+
+            histogram = self.histograms[index]
+
+            if histogram is None:
+                raise RuntimeError("Sensitive column has uninitialized histogram")
+
+            if not self._check_sensitive_column(dataset[dataset.columns[index]], histogram, self.total_count):
+                return False
+
+        return True
+
+    def _check_sensitive_column(self, values: Series, histogram: Series, total_count: int) -> bool:
+        local_count = len(values)
+
+        if local_count == 0:
+            return True
+
+        local_histogram = values.value_counts()
+
+        for value in set(histogram.index) | set(local_histogram.index):
+            p = histogram.get(value, 0) / total_count
+            q = local_histogram.get(value, 0) / local_count
+
+            if p == 0 or q == 0:
+                return False
+
+            if abs(math.log(q / p)) >= self.delta:
+                return False
+
+        return True
