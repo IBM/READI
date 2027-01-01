@@ -39,14 +39,15 @@ class CFPBrazil(Identifier):
         Returns:
             True if checksum is valid, False otherwise.
         """
-        v1 = 0
-        v2 = 0
-        for i in range(9):
-            v1 += int(digits[i]) * (9 - i % 10)
-            v2 += int(digits[i]) * (9 - (i + 1) % 10)
-        v1 = (v1 % 11) % 10
-        v2 = ((v2 + v1 * 9) % 11) % 10
-        return bool(v1 == int(checksum[1]) and v2 == int(checksum[0]))
+
+        def _check_digit(sequence: str, weight: int) -> int:
+            total = sum(int(d) * (weight - i) for i, d in enumerate(sequence))
+            remainder = total % 11
+            return 0 if remainder < 2 else 11 - remainder
+
+        first = _check_digit(digits, 10)
+        second = _check_digit(digits + str(first), 11)
+        return bool(first == int(checksum[0]) and second == int(checksum[1]))
 
     def is_of_this_type(self, text: str) -> bool:
         """Check if text is a valid Brazilian CPF number.
