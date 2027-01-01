@@ -39,6 +39,7 @@ class CFPBrazil(Identifier):
         Returns:
             True if checksum is valid, False otherwise.
         """
+
         def _check_digit(sequence: str, weight: int) -> int:
             total = sum(int(d) * (weight - i) for i, d in enumerate(sequence))
             remainder = total % 11
