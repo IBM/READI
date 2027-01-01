@@ -420,6 +420,9 @@ class Flash(AnonymizationAlgorithm):
         if not any(c_i.column_type == ColumnType.QUASI for c_i in column_information):
             return (dataset, AnonymizationReport(True, 0.0, []))
 
+        for constraint in self._options.privacy_constraints:
+            constraint.initialize(dataset, column_information)
+
         checker = AnonymityChecker(
             dataset,
             column_information,

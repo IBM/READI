@@ -1,20 +1,27 @@
+from __future__ import annotations
+
 import warnings
 from typing import Any
 
-import torch
-from transformers import (
-    AutoModelForTokenClassification,
-    AutoTokenizer,
-    pipeline,
-)
-from transformers.utils import logging
-
 from risk_assessment.classification.unstructured import Entity, EntityExtractor
 
-warnings.filterwarnings("ignore")
+try:
+    import torch
+    from transformers import (
+        AutoModelForTokenClassification,
+        AutoTokenizer,
+        pipeline,
+    )
+    from transformers.utils import logging as hf_logging
 
-logging.set_verbosity_error()
-logging.get_verbosity()
+    warnings.filterwarnings("ignore")
+    hf_logging.set_verbosity_error()
+    hf_logging.get_verbosity()
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    AutoModelForTokenClassification = None  # type: ignore[assignment,misc]
+    AutoTokenizer = None  # type: ignore[assignment,misc]
+    pipeline = None  # type: ignore[assignment]
 
 
 class HFEntityExtractor(EntityExtractor):
@@ -31,6 +38,11 @@ class HFEntityExtractor(EntityExtractor):
         extractor_name: str = "HF",
         score_thr: float = 0.7,
     ):
+        if torch is None or AutoModelForTokenClassification is None or AutoTokenizer is None or pipeline is None:
+            raise ImportError(
+                "HuggingFace transformers and torch are required for HFEntityExtractor. "
+                "Install with: pip install 'readi-privacy[hf]'"
+            )
         if type_mapping is None:
             type_mapping = {}
         super().__init__(type_mapping)

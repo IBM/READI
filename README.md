@@ -55,6 +55,11 @@ For screenshots, scans, and DICOM, the optional `image` and `dicom` extras add
 OCR-backed pixel redaction and PS3.15-style header scrubbing. See
 [Image redaction](docs/api/image.md) and [DICOM redaction](docs/api/dicom.md).
 
+For documents, the `documents` extra extracts PDF, DOCX, PPTX, XLSX and EML
+files and writes structure-preserving redacted copies, with optional
+embedded-image OCR redaction. See
+[Document ingestion](docs/api/ingestion.md).
+
 For domain-specific detectors, `risk_assessment.recognizers` provides a
 custom recognizer SDK with regex, dictionary, checksum and NER adapters,
 context rules, allow/deny lists, confidence calibration, declarative
@@ -66,6 +71,11 @@ keys, API tokens, private keys, connection strings and dotenv assignments
 using regex, entropy and validation hooks. Findings can be redacted directly
 or selected in a Play policy with the `secrets` cue. See
 [Secrets](docs/api/secrets.md).
+
+For databases and warehouses, `risk_assessment.discovery` performs read-only
+metadata and sampled-value PII discovery with schema/table filters,
+incremental scan state, and DataHub/Amundsen tag export. See
+[Database discovery](docs/api/discovery.md).
 
 For large corpora, `risk_assessment.masking.partition` provides a
 substrate-agnostic contract with ordering, per-partition error handling,
@@ -113,7 +123,15 @@ anonymized_df, report = Mondrian(options).anonymize(df, column_information)
 
 ### 3. Assess risk — quantify what remains
 
-Quasi-identifier discovery (DUCC and brute-force search), re-identification and uniqueness estimation, and information-loss metrics that quantify the utility/privacy trade-off of every mitigation — the analysis your DPIA and data-governance reviews need.
+Quasi-identifier discovery (DUCC, FPVI and brute-force search),
+re-identification and uniqueness estimation, and information-loss metrics
+that quantify the utility/privacy trade-off of every mitigation — the
+analysis your DPIA and data-governance reviews need.
+
+For model-level leakage, `risk_assessment.vulnerability.memorization` provides
+synthetic canary insertion and exposure metrics, PII-regurgitation and
+verbatim-extraction probes, per-entity leakage rates, and CI-friendly
+threshold reports. See [Memorization tests](docs/api/memorization.md).
 
 ---
 
@@ -127,9 +145,20 @@ Or with [uv](https://docs.astral.sh/uv/) (10–100x faster): `uv pip install rea
 
 | Optional extra | What it adds |
 |-------|-------------|
+| `hf` | HuggingFace `transformers` and `torch` entity extractors & tokenizers |
+| `spacy` | spaCy entity extractor, POS tagger, and tokenizer |
+| `japanese` | MeCab + UniDic morphological tokenizer for Japanese text |
+| `nlp` | All optional NLP/ML backends (`hf`, `spacy`, `japanese`) |
 | `rest` | FastAPI server for the REST API below |
 | `llm` | LangChain and LlamaIndex ingestion adapters that redact before embedding |
+| `gateway` | OpenAI-compatible privacy gateway with reversible pseudonymization |
+| `security` | Authenticated multi-tenant API with RBAC and vault governance |
+| `review` | Human review queue and adjudication API for detections |
+| `documents` | PDF, Office and email extraction with structure-preserving redaction |
 | `presidio` | Microsoft Presidio analyzer integration |
+| `discovery` | SQLAlchemy database/warehouse PII discovery with DataHub/Amundsen export |
+| `discovery-postgres` / `discovery-mysql` | Discovery with the PostgreSQL / MySQL driver |
+| `discovery-snowflake` / `discovery-bigquery` | Discovery with the Snowflake / BigQuery driver |
 | `image` | OCR-backed image redaction (RapidOCR, ONNX Runtime, Pillow) |
 | `dicom` | DICOM header and burned-in pixel redaction (pydicom); combine with `image` for OCR |
 | `dp` | Differential-privacy statistics via diffprivlib (IBM Research) |
@@ -171,6 +200,21 @@ curl -N -X POST --data-binary @document.txt \
 full masked text and detection report. Chunk boundaries never split a
 whitespace-delimited token or an entity that fits within `trailing_window`;
 the `done` event is always authoritative.
+
+For LLM traffic, the optional `gateway` extra provides an OpenAI-compatible
+privacy gateway: requests are pseudonymized before leaving the trust
+boundary and responses are deanonymized on the way back, including streaming
+responses. See [Privacy gateway](docs/api/gateway.md).
+
+For authenticated multi-tenant deployments, the `security` extra adds
+API-key and JWT/OIDC authentication, role-based authorization, tenant-scoped
+policy and vault namespaces, per-tenant rate limits, and audited
+re-identification. See [Authenticated API](docs/api/auth.md).
+
+For human-in-the-loop review, the `review` extra provides a queue API for
+low-confidence or high-impact detections, with immutable adjudication history
+and training-example export for custom recognizers. See
+[Review queue](docs/api/review.md).
 
 Interactive documentation is served at `http://localhost:8000/docs`.
 

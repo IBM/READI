@@ -15,15 +15,18 @@ Classes:
   Japanese text.
 """
 
+from __future__ import annotations
+
 import warnings
 from abc import ABC, abstractmethod
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
-import MeCab
 from nltk.tokenize import WordPunctTokenizer
-from transformers import AutoTokenizer, PreTrainedTokenizer, PreTrainedTokenizerFast
 
 from risk_assessment.readi.sentence_tokenizer import SentenceTokenizer
+
+if TYPE_CHECKING:
+    from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
 
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
@@ -151,9 +154,16 @@ class LMTokenizer(BaseTokenizer):
                 Defaults to ``"FacebookAI/roberta-base"``.
             device: Device string for downstream model inference. Defaults to ``"cpu"``.
         """
+        try:
+            from transformers import AutoTokenizer
+        except ImportError as exc:
+            raise ImportError(
+                "HuggingFace transformers is required for LMTokenizer. Install with: pip install 'readi-privacy[hf]'"
+            ) from exc
+
         self.device = device
         self.tokenizer: PreTrainedTokenizer | PreTrainedTokenizerFast = cast(
-            PreTrainedTokenizer | PreTrainedTokenizerFast,
+            "PreTrainedTokenizer | PreTrainedTokenizerFast",
             AutoTokenizer.from_pretrained(model_name),
         )
 
@@ -181,6 +191,14 @@ class JapaneseTokenizer(BaseTokenizer):
 
     def __init__(self) -> None:
         """Initialise MeCab tagger."""
+        try:
+            import MeCab
+        except ImportError as exc:
+            raise ImportError(
+                "mecab-python3 and unidic-lite are required for JapaneseTokenizer. "
+                "Install with: pip install 'readi-privacy[japanese]'"
+            ) from exc
+
         self.preprocessor = MeCab.Tagger()
 
     def span_tokenize(self, text: str) -> list[tuple[int, int]]:

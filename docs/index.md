@@ -25,12 +25,25 @@ unstructured documents.
 - **REST API** for remote processing (optional `rest` extra)
 - **LLM ingestion adapters** for LangChain and LlamaIndex that redact before
   embedding (optional `llm` extra)
+- **OpenAI-compatible privacy gateway** with reversible pseudonymization and
+  streaming response handling (optional `gateway` extra)
 - **Custom recognizer SDK** with regex, dictionary, checksum and NER
   adapters, declarative JSON/YAML definitions, and entry-point discovery
 - **Secrets and credential detection** for source code and configuration
   data, with regex, entropy and validation hooks
+- **Database and warehouse PII discovery** with metadata and sampled-value
+  classification, incremental scans, and DataHub/Amundsen tag export
+  (optional `discovery` extra)
+- **Authenticated multi-tenant API** with RBAC, tenant-scoped vaults and
+  policies, rate limits, and audited re-identification (optional `security` extra)
+- **Human review and active-learning loop** for detections, with immutable
+  adjudication history and training-example export (optional `review` extra)
+- **Document and multimodal ingestion** with PDF, Office and email
+  extraction and structure-preserving redaction (optional `documents` extra)
 - **Vulnerability discovery** (DUCC, FPVI, brute-force quasi-identifier search)
   and IPV identification-risk estimation
+- **LLM memorization tests** with synthetic canaries, PII-regurgitation and
+  verbatim-extraction probes, exposure metrics, and CI thresholds
 
 ## Installation
 
@@ -40,8 +53,8 @@ pip install readi-privacy
 
 Optional extras: `rest` (FastAPI server), `llm` (LangChain/LlamaIndex
 ingestion adapters), `presidio` (Microsoft Presidio analyzer integration),
-`image` (OCR-backed image redaction), and `dicom` (DICOM header and pixel
-redaction).
+`image` (OCR-backed image redaction), `dicom` (DICOM header and pixel
+redaction), and `discovery` (SQLAlchemy database/warehouse PII discovery).
 
 ## Quick start
 
